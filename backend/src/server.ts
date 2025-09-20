@@ -8,6 +8,8 @@ import Company from "./models/Company";
 import { startQueueProcess } from "./queues";
 import { ClosedAllOpenTickets } from "./wbotClosedOpenTickets";
 import { ClosedAllNPSTickets } from "./wbotClosedNPSTickets";
+// import { Crypto } from '@peculiar/webcrypto';
+// global.crypto = new Crypto();
 
 const server = app.listen(process.env.PORT, async () => {
   const companies = await Company.findAll();

@@ -21,6 +21,14 @@ messageRoutes.post(
 
 messageRoutes.delete("/messages/:messageId", isAuth, MessageController.remove);
 
+messageRoutes.post(
+  "/api/messages/manda/:ticketId",
+  tokenAuth,
+  MessageController.store
+);
+
+
+
 messageRoutes.post("/api/messages/send",
   tokenAuth,
   upload.array("medias"),

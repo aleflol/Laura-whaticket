@@ -61,10 +61,16 @@ export const index = async (req: Request, res: Response): Promise<Response> => {
 };
 
 export const store = async (req: Request, res: Response): Promise<Response> => {
-  const { ticketId } = req.params;
+  
+  const data = req.body;
+  const ticketId = req.params.ticketId ?? req.body.ticketId;
+  console.log("ticketId", ticketId);
   const { body, quotedMsg }: MessageData = req.body;
   const medias = req.files as Express.Multer.File[];
-  const { companyId } = req.user;
+  
+  // pega companyId de req.user se existir, senão do body
+  const companyId = req.user?.companyId ?? data.companyId;
+  // const { companyId } = req.user;
 
   const ticket = await ShowTicketService(ticketId, companyId);
   const { channel } = ticket;

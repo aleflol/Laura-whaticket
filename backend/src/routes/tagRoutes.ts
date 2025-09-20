@@ -2,6 +2,7 @@ import express from "express";
 import isAuth from "../middleware/isAuth";
 
 import * as TagController from "../controllers/TagController";
+import tokenAuth from "../middleware/tokenAuth";
 
 const tagRoutes = express.Router();
 
@@ -18,5 +19,7 @@ tagRoutes.get("/tags/:tagId", isAuth, TagController.show);
 tagRoutes.delete("/tags/:tagId", isAuth, TagController.remove);
 
 tagRoutes.post("/tags/sync", isAuth, TagController.syncTags);
+
+tagRoutes.post("/api/tags/sync", tokenAuth, TagController.syncTags);
 
 export default tagRoutes;

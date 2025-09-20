@@ -109,7 +109,13 @@ export const syncTags = async (
   res: Response
 ): Promise<Response> => {
   const data = req.body;
-  const { companyId } = req.user;
+  // pega companyId de req.user se existir, senão do body
+  const companyId = req.user?.companyId ?? data.companyId;
+
+  if (!companyId) {
+    throw new AppError("companyId não informado", 400);
+  }
+
 
   const tags = await SyncTagService({ ...data, companyId });
 

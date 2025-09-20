@@ -10,6 +10,9 @@ const App = () => {
 
   const theme = createTheme(
     {
+      typography: {
+        fontFamily: `'Inter', 'Helvetica', 'Arial', sans-serif`,
+      },
       scrollbarStyles: {
         '&::-webkit-scrollbar': {
           width: '8px',
@@ -21,8 +24,9 @@ const App = () => {
         },
       },
       palette: {
-        primary: { main: '#0872b9' },
-        danger: { main: '#4caf50' },
+        primary: { main: '#00142a' },
+        secondary: { main: '#b48032'},
+        danger: { main: '#b48032' },
       },
     },
     locale

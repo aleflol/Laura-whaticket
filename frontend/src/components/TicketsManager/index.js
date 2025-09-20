@@ -47,7 +47,13 @@ const useStyles = makeStyles(theme => ({
 	tab: {
 		minWidth: 120,
 		width: 120,
+		flexDirection: "row",
 	},
+	
+	
+    tabWrapper: {
+        flexDirection: "row", // Altere a direção do conteúdo do Tab
+    },
 
 	ticketOptionsBox: {
 		display: "flex",
@@ -140,19 +146,19 @@ const TicketsManager = () => {
 						value={"open"}
 						icon={<MoveToInboxIcon />}
 						label={i18n.t("tickets.tabs.open.title")}
-						classes={{ root: classes.tab }}
-					/>
+						classes={{ root: classes.tab , wrapper: classes.tabWrapper }} 
+    				/>
 					<Tab
 						value={"closed"}
 						icon={<CheckBoxIcon />}
 						label={i18n.t("tickets.tabs.closed.title")}
-						classes={{ root: classes.tab }}
+						classes={{ root: classes.tab, wrapper: classes.tabWrapper }}
 					/>
 					<Tab
 						value={"search"}
 						icon={<SearchIcon />}
 						label={i18n.t("tickets.tabs.search.title")}
-						classes={{ root: classes.tab }}
+						classes={{ root: classes.tab, wrapper: classes.tabWrapper  }}
 					/>
 				</Tabs>
 			</Paper>

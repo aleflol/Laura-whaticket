@@ -5,7 +5,7 @@ import TicketTag from "../../models/TicketTag";
 interface Request {
   tags: Tag[];
   ticketId: number;
-}
+} 
 
 const SyncTags = async ({
   tags,
