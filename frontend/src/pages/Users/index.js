@@ -1,21 +1,10 @@
 import React, { useState, useEffect, useReducer } from "react";
 import { toast } from "react-toastify";
+import { Edit, Trash2, Plus, Search, Users as UsersIcon } from "lucide-react";
 
-import { makeStyles } from "@material-ui/core/styles";
-import Paper from "@material-ui/core/Paper";
-import Button from "@material-ui/core/Button";
-import Table from "@material-ui/core/Table";
-import TableBody from "@material-ui/core/TableBody";
-import TableCell from "@material-ui/core/TableCell";
-import TableHead from "@material-ui/core/TableHead";
-import TableRow from "@material-ui/core/TableRow";
-import IconButton from "@material-ui/core/IconButton";
-import SearchIcon from "@material-ui/icons/Search";
-import TextField from "@material-ui/core/TextField";
-import InputAdornment from "@material-ui/core/InputAdornment";
-
-import DeleteOutlineIcon from "@material-ui/icons/DeleteOutline";
-import EditIcon from "@material-ui/icons/Edit";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../../components/ui/card";
+import { Input } from "../../components/ui/input";
+import { Button } from "../../components/ui/button";
 
 import MainContainer from "../../components/MainContainer";
 import MainHeader from "../../components/MainHeader";
@@ -74,18 +63,7 @@ const reducer = (state, action) => {
   }
 };
 
-const useStyles = makeStyles((theme) => ({
-  mainPaper: {
-    flex: 1,
-    padding: theme.spacing(1),
-    overflowY: "scroll",
-    ...theme.scrollbarStyles,
-  },
-}));
-
 const Users = () => {
-  const classes = useStyles();
-
   const [loading, setLoading] = useState(false);
   const [pageNumber, setPageNumber] = useState(1);
   const [hasMore, setHasMore] = useState(false);
@@ -207,80 +185,192 @@ const Users = () => {
       <MainHeader>
         <Title>{i18n.t("users.title")}</Title>
         <MainHeaderButtonsWrapper>
-          <TextField
-            placeholder={i18n.t("contacts.searchPlaceholder")}
-            type="search"
-            value={searchParam}
-            onChange={handleSearch}
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position="start">
-                  <SearchIcon style={{ color: "gray" }} />
-                </InputAdornment>
-              ),
-            }}
-          />
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
+            <Input
+              placeholder={i18n.t("contacts.searchPlaceholder")}
+              type="search"
+              value={searchParam}
+              onChange={handleSearch}
+              className="pl-12 h-12"
+              style={{ borderColor: '#DDDDDD', fontSize: '16px' }}
+            />
+          </div>
           <Button
-            variant="contained"
-            color="primary"
             onClick={handleOpenUserModal}
+            className="flex items-center gap-2 px-6 py-3 h-12"
+            style={{
+              backgroundColor: '#00142a',
+              color: '#FFFFFF',
+              borderRadius: '100px',
+              fontSize: '16px',
+              fontWeight: '500'
+            }}
           >
+            <Plus className="h-5 w-5" />
             {i18n.t("users.buttons.add")}
           </Button>
         </MainHeaderButtonsWrapper>
       </MainHeader>
-      <Paper
-        className={classes.mainPaper}
-        variant="outlined"
-        onScroll={handleScroll}
-      >
-        <Table size="small">
-          <TableHead>
-            <TableRow>
-              <TableCell align="center">{i18n.t("users.table.name")}</TableCell>
-              <TableCell align="center">
-                {i18n.t("users.table.email")}
-              </TableCell>
-              <TableCell align="center">
-                {i18n.t("users.table.profile")}
-              </TableCell>
-              <TableCell align="center">
-                {i18n.t("users.table.actions")}
-              </TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            <>
-              {users.map((user) => (
-                <TableRow key={user.id}>
-                  <TableCell align="center">{user.name}</TableCell>
-                  <TableCell align="center">{user.email}</TableCell>
-                  <TableCell align="center">{user.profile}</TableCell>
-                  <TableCell align="center">
-                    <IconButton
-                      size="small"
-                      onClick={() => handleEditUser(user)}
-                    >
-                      <EditIcon />
-                    </IconButton>
+      
+      <div className="flex-1 p-4">
+        <Card 
+          className="bg-white shadow-sm h-full" 
+          style={{ border: '1px solid #DDDDDD', borderRadius: '12px' }}
+        >
+          <CardHeader className="pb-4" style={{ backgroundColor: '#F9F9F9', borderColor: '#DDDDDD' }}>
+            <div className="flex items-center gap-3">
+              <div 
+                className="flex items-center justify-center w-10 h-10 rounded-full" 
+                style={{ backgroundColor: '#00142a' }}
+              >
+                <UsersIcon className="h-5 w-5 text-white" />
+              </div>
+              <div>
+                <CardTitle className="text-xl font-bold" style={{ color: '#00142a' }}>
+                  {i18n.t("users.title")}
+                </CardTitle>
+                <CardDescription className="text-sm" style={{ color: '#5E5E5E' }}>
+                  Gerencie os usuários do sistema
+                </CardDescription>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent className="p-0">
+            <div 
+              className="overflow-y-auto"
+              style={{ maxHeight: 'calc(100vh - 280px)' }}
+              onScroll={handleScroll}
+            >
+              {/* Header da Tabela */}
+              <div className="grid grid-cols-4 gap-4 p-4 border-b" style={{ borderColor: '#DDDDDD', backgroundColor: '#F9F9F9' }}>
+                <div className="text-sm font-semibold" style={{ color: '#1E1E1E' }}>
+                  {i18n.t("users.table.name")}
+                </div>
+                <div className="text-sm font-semibold" style={{ color: '#1E1E1E' }}>
+                  {i18n.t("users.table.email")}
+                </div>
+                <div className="text-sm font-semibold" style={{ color: '#1E1E1E' }}>
+                  {i18n.t("users.table.profile")}
+                </div>
+                <div className="text-sm font-semibold text-center" style={{ color: '#1E1E1E' }}>
+                  {i18n.t("users.table.actions")}
+                </div>
+              </div>
 
-                    <IconButton
-                      size="small"
+              {/* Dados da Tabela */}
+              {users.map((user, index) => (
+                <div 
+                  key={user.id} 
+                  className="grid grid-cols-4 gap-4 p-4 border-b hover:bg-gray-50 transition-colors duration-200"
+                  style={{ 
+                    borderColor: '#DDDDDD',
+                    backgroundColor: index % 2 === 0 ? '#FFFFFF' : '#FAFAFA'
+                  }}
+                >
+                  <div className="text-sm" style={{ color: '#1E1E1E' }}>
+                    {user.name}
+                  </div>
+                  <div className="text-sm" style={{ color: '#5E5E5E' }}>
+                    {user.email}
+                  </div>
+                  <div className="text-sm" style={{ color: '#5E5E5E' }}>
+                    <span 
+                      className="px-2 py-1 rounded-full text-xs font-medium"
+                      style={{
+                        backgroundColor: user.profile === 'admin' ? '#E6F2FF' : '#FFF8E6',
+                        color: user.profile === 'admin' ? '#00142a' : '#b48032'
+                      }}
+                    >
+                      {user.profile}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-center gap-2">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => handleEditUser(user)}
+                      className="h-10 w-10 p-0 hover:bg-blue-50"
+                      style={{ color: '#00142a' }}
+                    >
+                      <Edit className="h-5 w-5" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
                       onClick={(e) => {
                         setConfirmModalOpen(true);
                         setDeletingUser(user);
                       }}
+                      className="h-10 w-10 p-0 hover:bg-red-50"
+                      style={{ color: '#DC2626' }}
                     >
-                      <DeleteOutlineIcon />
-                    </IconButton>
-                  </TableCell>
-                </TableRow>
+                      <Trash2 className="h-5 w-5" />
+                    </Button>
+                  </div>
+                </div>
               ))}
-              {loading && <TableRowSkeleton columns={4} />}
-            </>
-          </TableBody>
-        </Table>
-      </Paper>
+
+              {loading && (
+                <div className="p-8 text-center">
+                  <div className="flex items-center justify-center gap-2" style={{ color: '#5E5E5E' }}>
+                    <div className="w-4 h-4 border-2 border-gray-300 border-t-blue-500 rounded-full animate-spin"></div>
+                    Carregando usuários...
+                  </div>
+                </div>
+              )}
+
+              {!loading && users.length === 0 && (
+                <div className="p-8 text-center">
+                  <UsersIcon className="h-16 w-16 mx-auto mb-4" style={{ color: '#9A9A9A' }} />
+                  <p className="text-base mb-2" style={{ color: '#1E1E1E', fontWeight: '500' }}>
+                    {searchParam ? 'Nenhum usuário encontrado' : 'Nenhum usuário cadastrado'}
+                  </p>
+                  <p className="text-sm mb-6" style={{ color: '#5E5E5E' }}>
+                    {searchParam 
+                      ? 'Tente ajustar os termos da sua busca.' 
+                      : 'Comece adicionando o primeiro usuário ao sistema.'
+                    }
+                  </p>
+                  {!searchParam && (
+                    <Button
+                      onClick={handleOpenUserModal}
+                      className="mt-4 px-6 py-3 h-12"
+                      style={{
+                        backgroundColor: '#00142a',
+                        color: '#FFFFFF',
+                        borderRadius: '100px',
+                        fontSize: '16px',
+                        fontWeight: '500'
+                      }}
+                    >
+                      <Plus className="h-5 w-5 mr-2" />
+                      Adicionar primeiro usuário
+                    </Button>
+                  )}
+                </div>
+              )}
+
+              {hasMore && !loading && (
+                <div className="p-4 text-center">
+                  <Button
+                    variant="outline"
+                    onClick={loadMore}
+                    className="px-6 py-2"
+                    style={{
+                      borderColor: '#DDDDDD',
+                      color: '#5E5E5E',
+                      borderRadius: '100px'
+                    }}
+                  >
+                    Carregar mais usuários
+                  </Button>
+                </div>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      </div>
     </MainContainer>
   );
 };

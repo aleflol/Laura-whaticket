@@ -1,45 +1,20 @@
 import React, { useEffect, useReducer, useState } from "react";
+import { Edit, Trash2, Plus, MessageSquare } from "lucide-react";
+import { toast } from "react-toastify";
 
-import {
-  Button,
-  IconButton,
-  makeStyles,
-  Paper,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableRow,
-  Typography,
-} from "@material-ui/core";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../../components/ui/card";
+import { Button } from "../../components/ui/button";
 
 import MainContainer from "../../components/MainContainer";
 import MainHeader from "../../components/MainHeader";
 import MainHeaderButtonsWrapper from "../../components/MainHeaderButtonsWrapper";
-import TableRowSkeleton from "../../components/TableRowSkeleton";
 import Title from "../../components/Title";
 import { i18n } from "../../translate/i18n";
 import toastError from "../../errors/toastError";
 import api from "../../services/api";
-import { DeleteOutline, Edit } from "@material-ui/icons";
 import QueueModal from "../../components/QueueModal";
-import { toast } from "react-toastify";
 import ConfirmationModal from "../../components/ConfirmationModal";
 import { socketConnection } from "../../services/socket";
-
-const useStyles = makeStyles((theme) => ({
-  mainPaper: {
-    flex: 1,
-    padding: theme.spacing(1),
-    overflowY: "scroll",
-    ...theme.scrollbarStyles,
-  },
-  customTableCell: {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-}));
 
 const reducer = (state, action) => {
   if (action.type === "LOAD_QUEUES") {
@@ -85,8 +60,6 @@ const reducer = (state, action) => {
 };
 
 const Queues = () => {
-  const classes = useStyles();
-
   const [queues, dispatch] = useReducer(reducer, []);
   const [loading, setLoading] = useState(false);
 
@@ -182,85 +155,169 @@ const Queues = () => {
         <Title>{i18n.t("queues.title")}</Title>
         <MainHeaderButtonsWrapper>
           <Button
-            variant="contained"
-            color="primary"
             onClick={handleOpenQueueModal}
+            className="flex items-center gap-2 px-6 py-3 h-12"
+            style={{
+              backgroundColor: '#00142a',
+              color: '#FFFFFF',
+              borderRadius: '100px',
+              fontSize: '16px',
+              fontWeight: '500'
+            }}
           >
+            <Plus className="h-5 w-5" />
             {i18n.t("queues.buttons.add")}
           </Button>
         </MainHeaderButtonsWrapper>
       </MainHeader>
-      <Paper className={classes.mainPaper} variant="outlined">
-        <Table size="small">
-          <TableHead>
-            <TableRow>
-              <TableCell align="center">
-                {i18n.t("queues.table.name")}
-              </TableCell>
-              <TableCell align="center">
-                {i18n.t("queues.table.color")}
-              </TableCell>
-              <TableCell align="center">
-                {i18n.t("queues.table.greeting")}
-              </TableCell>
-              <TableCell align="center">
-                {i18n.t("queues.table.actions")}
-              </TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            <>
-              {queues.map((queue) => (
-                <TableRow key={queue.id}>
-                  <TableCell align="center">{queue.name}</TableCell>
-                  <TableCell align="center">
-                    <div className={classes.customTableCell}>
-                      <span
-                        style={{
-                          backgroundColor: queue.color,
-                          width: 60,
-                          height: 20,
-                          alignSelf: "center",
-                        }}
-                      />
-                    </div>
-                  </TableCell>
-                  <TableCell align="center">
-                    <div className={classes.customTableCell}>
-                      <Typography
-                        style={{ width: 300, align: "center" }}
-                        noWrap
-                        variant="body2"
-                      >
-                        {queue.greetingMessage}
-                      </Typography>
-                    </div>
-                  </TableCell>
-                  <TableCell align="center">
-                    <IconButton
-                      size="small"
-                      onClick={() => handleEditQueue(queue)}
-                    >
-                      <Edit />
-                    </IconButton>
+      
+      <div className="flex-1 p-4">
+        <Card 
+          className="bg-white shadow-sm h-full" 
+          style={{ border: '1px solid #DDDDDD', borderRadius: '12px' }}
+        >
+          <CardHeader className="pb-4" style={{ backgroundColor: '#F9F9F9', borderColor: '#DDDDDD' }}>
+            <div className="flex items-center gap-3">
+              <div 
+                className="flex items-center justify-center w-10 h-10 rounded-full" 
+                style={{ backgroundColor: '#00142a' }}
+              >
+                <MessageSquare className="h-5 w-5 text-white" />
+              </div>
+              <div>
+                <CardTitle className="text-xl font-bold" style={{ color: '#00142a' }}>
+                  {i18n.t("queues.title")}
+                </CardTitle>
+                <CardDescription className="text-sm" style={{ color: '#5E5E5E' }}>
+                  Gerencie as filas de atendimento do sistema
+                </CardDescription>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent className="p-0">
+            <div 
+              className="overflow-y-auto"
+              style={{ maxHeight: 'calc(100vh - 280px)' }}
+            >
+              {/* Header da Tabela */}
+              <div className="grid grid-cols-4 gap-4 p-4 border-b" style={{ borderColor: '#DDDDDD', backgroundColor: '#F9F9F9' }}>
+                <div className="text-sm font-semibold" style={{ color: '#1E1E1E' }}>
+                  {i18n.t("queues.table.name")}
+                </div>
+                <div className="text-sm font-semibold" style={{ color: '#1E1E1E' }}>
+                  {i18n.t("queues.table.color")}
+                </div>
+                <div className="text-sm font-semibold" style={{ color: '#1E1E1E' }}>
+                  {i18n.t("queues.table.greeting")}
+                </div>
+                <div className="text-sm font-semibold text-center" style={{ color: '#1E1E1E' }}>
+                  {i18n.t("queues.table.actions")}
+                </div>
+              </div>
 
-                    <IconButton
-                      size="small"
+              {/* Dados da Tabela */}
+              {queues.map((queue, index) => (
+                <div 
+                  key={queue.id} 
+                  className="grid grid-cols-4 gap-4 p-4 border-b hover:bg-gray-50 transition-colors duration-200"
+                  style={{ 
+                    borderColor: '#DDDDDD',
+                    backgroundColor: index % 2 === 0 ? '#FFFFFF' : '#FAFAFA'
+                  }}
+                >
+                  <div className="text-sm font-medium" style={{ color: '#1E1E1E' }}>
+                    {queue.name}
+                  </div>
+                  
+                  <div className="flex items-center gap-3">
+                    <div 
+                      className="w-8 h-8 rounded-full border-2 border-gray-200 flex-shrink-0"
+                      style={{ backgroundColor: queue.color }}
+                      title={`Cor: ${queue.color}`}
+                    />
+                    <span className="text-xs font-mono" style={{ color: '#5E5E5E' }}>
+                      {queue.color}
+                    </span>
+                  </div>
+                  
+                  <div className="text-sm" style={{ color: '#5E5E5E' }}>
+                    <div 
+                      className="truncate max-w-xs" 
+                      title={queue.greetingMessage}
+                      style={{ maxWidth: '300px' }}
+                    >
+                      {queue.greetingMessage || (
+                        <span style={{ color: '#9A9A9A', fontStyle: 'italic' }}>
+                          Nenhuma mensagem definida
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  
+                  <div className="flex items-center justify-center gap-2">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => handleEditQueue(queue)}
+                      className="h-10 w-10 p-0 hover:bg-blue-50"
+                      style={{ color: '#00142a' }}
+                    >
+                      <Edit className="h-5 w-5" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
                       onClick={() => {
                         setSelectedQueue(queue);
                         setConfirmModalOpen(true);
                       }}
+                      className="h-10 w-10 p-0 hover:bg-red-50"
+                      style={{ color: '#DC2626' }}
                     >
-                      <DeleteOutline />
-                    </IconButton>
-                  </TableCell>
-                </TableRow>
+                      <Trash2 className="h-5 w-5" />
+                    </Button>
+                  </div>
+                </div>
               ))}
-              {loading && <TableRowSkeleton columns={4} />}
-            </>
-          </TableBody>
-        </Table>
-      </Paper>
+
+              {loading && (
+                <div className="p-8 text-center">
+                  <div className="flex items-center justify-center gap-2" style={{ color: '#5E5E5E' }}>
+                    <div className="w-4 h-4 border-2 border-gray-300 border-t-blue-500 rounded-full animate-spin"></div>
+                    Carregando filas...
+                  </div>
+                </div>
+              )}
+
+              {!loading && queues.length === 0 && (
+                <div className="p-8 text-center">
+                  <MessageSquare className="h-16 w-16 mx-auto mb-4" style={{ color: '#9A9A9A' }} />
+                  <p className="text-base mb-2" style={{ color: '#1E1E1E', fontWeight: '500' }}>
+                    Nenhuma fila cadastrada
+                  </p>
+                  <p className="text-sm mb-6" style={{ color: '#5E5E5E' }}>
+                    Comece criando sua primeira fila de atendimento para organizar os contatos.
+                  </p>
+                  <Button
+                    onClick={handleOpenQueueModal}
+                    className="mt-4 px-6 py-3 h-12"
+                    style={{
+                      backgroundColor: '#00142a',
+                      color: '#FFFFFF',
+                      borderRadius: '100px',
+                      fontSize: '16px',
+                      fontWeight: '500'
+                    }}
+                  >
+                    <Plus className="h-5 w-5 mr-2" />
+                    Criar primeira fila
+                  </Button>
+                </div>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      </div>
     </MainContainer>
   );
 };

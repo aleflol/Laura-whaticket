@@ -2,7 +2,7 @@ import React, { useEffect, useReducer, useState } from "react";
 import { makeStyles } from "@material-ui/core/styles";
 import toastError from "../../errors/toastError";
 import Popover from "@material-ui/core/Popover";
-import AnnouncementIcon from "@material-ui/icons/Announcement";
+import Icon from "../Icon";
 import {
   Avatar,
   Badge,
@@ -240,13 +240,14 @@ export default function AnnouncementsPopover() {
         variant="contained"
         aria-describedby={id}
         onClick={handleClick}
+        style={{ color: "#b48032" }}
       >
         <Badge
           color="secondary"
           variant="dot"
           invisible={invisible || announcements.length < 1}
         >
-          <AnnouncementIcon />
+          <Icon name="announcement-01" size={24} />
         </Badge>
       </IconButton>
       <Popover

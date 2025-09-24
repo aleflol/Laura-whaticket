@@ -1,53 +1,39 @@
 import React from "react";
-
-import { Avatar, Card, CardHeader, Typography } from "@material-ui/core";
-import Skeleton from "@material-ui/lab/Skeleton";
-
-import { makeStyles } from "@material-ui/core/styles";
-import { grey } from '@material-ui/core/colors';
-
-const useStyles = makeStyles(theme => ({
-	cardAvatar: {
-		fontSize: '55px',
-		color: grey[500],
-		backgroundColor: '#ffffff',
-		width: theme.spacing(7),
-		height: theme.spacing(7)
-	},
-	cardTitle: {
-		fontSize: '18px',
-		color: theme.palette.text.primary
-	},
-	cardSubtitle: {
-		color: grey[600],
-		fontSize: '14px'
-	}
-}));
+import { Skeleton } from "../ui/skeleton";
 
 export default function CardCounter(props) {
-    const { icon, title, value, loading } = props
-	const classes = useStyles();
-    return ( !loading ? 
-        <Card>
-            <CardHeader
-                avatar={
-                    <Avatar className={classes.cardAvatar}>
-                        {icon}
-                    </Avatar>
-                }
-                title={
-                    <Typography variant="h6" component="h2" className={classes.cardTitle}>
-                        { title }
-                    </Typography>
-                }
-                subheader={
-                    <Typography variant="subtitle1" component="p" className={classes.cardSubtitle}>
-                        { value }
-                    </Typography>
-                }
-            />
-        </Card>
-        : <Skeleton variant="rect" height={80} />
-    )
+    const { icon, title, value, loading } = props;
     
+    return ( !loading ? 
+        <div className="bg-white rounded-xl border shadow-sm p-6 hover:shadow-md transition-shadow duration-200" 
+             style={{ borderColor: '#DDDDDD' }}>
+            <div className="flex items-start space-x-4">
+                {/* Avatar/Icon Container */}
+                <div className="flex-shrink-0">
+                    <div className="w-14 h-14 rounded-full flex items-center justify-center"
+                         style={{ backgroundColor: '#E6F2FF' }}>
+                        <div className="text-2xl" style={{ color: '#00142a' }}>
+                            {icon}
+                        </div>
+                    </div>
+                </div>
+                
+                {/* Content */}
+                <div className="flex-1 min-w-0">
+                    {/* Title */}
+                    <h3 className="text-lg font-medium leading-tight mb-1"
+                        style={{ color: '#1E1E1E' }}>
+                        {title}
+                    </h3>
+                    
+                    {/* Value */}
+                    <p className="text-2xl font-bold leading-tight"
+                       style={{ color: '#00142a' }}>
+                        {value}
+                    </p>
+                </div>
+            </div>
+        </div>
+        : <Skeleton className="h-[88px] rounded-xl" />
+    );
 }

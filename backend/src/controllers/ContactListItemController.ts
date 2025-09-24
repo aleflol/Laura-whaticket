@@ -76,62 +76,138 @@ export const store = async (req: Request, res: Response): Promise<Response> => {
 };
 
 export const show = async (req: Request, res: Response): Promise<Response> => {
-  const { id } = req.params;
+  try {
+    const { id } = req.params;
 
-  const record = await ShowService(id);
+    // Validação básica do ID
+    if (!id || (typeof id === 'string' && id.trim() === '')) {
+      return res.status(400).json({ 
+        error: "ID inválido fornecido",
+        code: "ERR_INVALID_ID" 
+      });
+    }
 
-  return res.status(200).json(record);
+    const record = await ShowService(id);
+    return res.status(200).json(record);
+  } catch (error: any) {
+    // Log do erro para debugging
+    console.error(`❌ Erro no controller show ContactListItem - ID: ${req.params.id}`, error);
+
+    // Se for erro 404 conhecido, retornar resposta amigável
+    if (error.statusCode === 404) {
+      return res.status(404).json({
+        error: "Item da lista de contatos não encontrado",
+        code: "ERR_NO_CONTACTLISTITEM_FOUND"
+      });
+    }
+
+    // Para outros erros, retornar erro genérico
+    return res.status(500).json({
+      error: "Erro interno do servidor",
+      code: "ERR_INTERNAL_SERVER_ERROR"
+    });
+  }
 };
 
 export const update = async (
   req: Request,
   res: Response
 ): Promise<Response> => {
-  const data = req.body as StoreData;
-  const { companyId } = req.user;
-
-  const schema = Yup.object().shape({
-    name: Yup.string().required()
-  });
-
   try {
-    await schema.validate(data);
-  } catch (err: any) {
-    throw new AppError(err.message);
+    const data = req.body as StoreData;
+    const { companyId } = req.user;
+    const { id } = req.params;
+
+    // Validação básica do ID
+    if (!id || (typeof id === 'string' && id.trim() === '')) {
+      return res.status(400).json({ 
+        error: "ID inválido fornecido",
+        code: "ERR_INVALID_ID" 
+      });
+    }
+
+    const schema = Yup.object().shape({
+      name: Yup.string().required()
+    });
+
+    try {
+      await schema.validate(data);
+    } catch (err: any) {
+      return res.status(400).json({
+        error: err.message,
+        code: "ERR_VALIDATION_ERROR"
+      });
+    }
+
+    const record = await UpdateService({
+      ...data,
+      id
+    });
+
+    const io = getIO();
+    io.emit(`company-${companyId}-ContactListItem`, {
+      action: "update",
+      record
+    });
+
+    return res.status(200).json(record);
+  } catch (error: any) {
+    console.error(`❌ Erro no controller update ContactListItem - ID: ${req.params.id}`, error);
+
+    if (error.statusCode === 404) {
+      return res.status(404).json({
+        error: "Item da lista de contatos não encontrado",
+        code: "ERR_NO_CONTACTLISTITEM_FOUND"
+      });
+    }
+
+    return res.status(500).json({
+      error: "Erro interno do servidor",
+      code: "ERR_INTERNAL_SERVER_ERROR"
+    });
   }
-
-  const { id } = req.params;
-
-  const record = await UpdateService({
-    ...data,
-    id
-  });
-
-  const io = getIO();
-  io.emit(`company-${companyId}-ContactListItem`, {
-    action: "update",
-    record
-  });
-
-  return res.status(200).json(record);
 };
 
 export const remove = async (
   req: Request,
   res: Response
 ): Promise<Response> => {
-  const { id } = req.params;
-  const { companyId } = req.user;
+  try {
+    const { id } = req.params;
+    const { companyId } = req.user;
 
-  await DeleteService(id);
+    // Validação básica do ID
+    if (!id || (typeof id === 'string' && id.trim() === '')) {
+      return res.status(400).json({ 
+        error: "ID inválido fornecido",
+        code: "ERR_INVALID_ID" 
+      });
+    }
 
-  const io = getIO();
-  io.emit(`company-${companyId}-ContactListItem`, {
-    action: "delete",
-    id
-  });
+    await DeleteService(id);
 
-  return res.status(200).json({ message: "Contact deleted" });
+    const io = getIO();
+    io.emit(`company-${companyId}-ContactListItem`, {
+      action: "delete",
+      id
+    });
+
+    return res.status(200).json({ message: "Contact deleted" });
+  } catch (error: any) {
+    console.error(`❌ Erro no controller remove ContactListItem - ID: ${req.params.id}`, error);
+
+    if (error.statusCode === 404) {
+      return res.status(404).json({
+        error: "Item da lista de contatos não encontrado",
+        code: "ERR_NO_CONTACTLISTITEM_FOUND"
+      });
+    }
+
+    return res.status(500).json({
+      error: "Erro interno do servidor",
+      code: "ERR_INTERNAL_SERVER_ERROR"
+    });
+  }
 };
 
 export const findList = async (

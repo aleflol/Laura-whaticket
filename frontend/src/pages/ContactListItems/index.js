@@ -9,39 +9,25 @@ import React, {
 import { toast } from "react-toastify";
 import { useParams, useHistory } from "react-router-dom";
 
-import { makeStyles } from "@material-ui/core/styles";
-import Table from "@material-ui/core/Table";
-import TableBody from "@material-ui/core/TableBody";
-import TableCell from "@material-ui/core/TableCell";
-import TableHead from "@material-ui/core/TableHead";
-import TableRow from "@material-ui/core/TableRow";
-import Paper from "@material-ui/core/Paper";
-import Button from "@material-ui/core/Button";
-import SearchIcon from "@material-ui/icons/Search";
-import TextField from "@material-ui/core/TextField";
-import InputAdornment from "@material-ui/core/InputAdornment";
+// Shadcn/UI Components
+import { Button } from "../../components/ui/button";
+import { Input } from "../../components/ui/input";
+import { Badge } from "../../components/ui/badge";
 
-import IconButton from "@material-ui/core/IconButton";
-import DeleteOutlineIcon from "@material-ui/icons/DeleteOutline";
-import EditIcon from "@material-ui/icons/Edit";
-import CheckCircleIcon from "@material-ui/icons/CheckCircle";
-import BlockIcon from "@material-ui/icons/Block";
+// Lucide React Icons
+import { Search, Edit, Trash2, Plus, CheckCircle, XCircle, Download } from "lucide-react";
 
-import api from "../../services/api";
-import TableRowSkeleton from "../../components/TableRowSkeleton";
+// Components
 import ContactListItemModal from "../../components/ContactListItemModal";
 import ConfirmationModal from "../../components/ConfirmationModal/";
+import { Can } from "../../components/Can";
 
+// Services and Context
+import api from "../../services/api";
 import { i18n } from "../../translate/i18n";
-import MainHeader from "../../components/MainHeader";
-import Title from "../../components/Title";
-import MainContainer from "../../components/MainContainer";
 import toastError from "../../errors/toastError";
 import { AuthContext } from "../../context/Auth/AuthContext";
-import { Can } from "../../components/Can";
 import useContactLists from "../../hooks/useContactLists";
-import { Grid } from "@material-ui/core";
-
 import planilhaExemplo from "../../assets/planilha.xlsx";
 import { socketConnection } from "../../services/socket";
 
@@ -89,18 +75,7 @@ const reducer = (state, action) => {
   }
 };
 
-const useStyles = makeStyles((theme) => ({
-  mainPaper: {
-    flex: 1,
-    padding: theme.spacing(1),
-    overflowY: "scroll",
-    ...theme.scrollbarStyles,
-  },
-}));
-
 const ContactListItems = () => {
-  const classes = useStyles();
-
   const { user } = useContext(AuthContext);
   const { contactListId } = useParams();
   const history = useHistory();
@@ -110,22 +85,36 @@ const ContactListItems = () => {
   const [searchParam, setSearchParam] = useState("");
   const [contacts, dispatch] = useReducer(reducer, []);
   const [selectedContactId, setSelectedContactId] = useState(null);
-  const [contactListItemModalOpen, setContactListItemModalOpen] =
-    useState(false);
+  const [contactListItemModalOpen, setContactListItemModalOpen] = useState(false);
   const [deletingContact, setDeletingContact] = useState(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [hasMore, setHasMore] = useState(false);
-  const [contactList, setContactList] = useState({});
-  const fileUploadRef = useRef(null);
+  const [contactListLoading, setContactListLoading] = useState(true); // Novo estado
 
   const { findById: findContactList } = useContactLists();
+  const [contactList, setContactList] = useState({});
+
+  const fileUploadRef = useRef();
 
   useEffect(() => {
-    findContactList(contactListId).then((data) => {
-      setContactList(data);
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [contactListId]);
+    const fetchContactList = async () => {
+      try {
+        setContactListLoading(true);
+        if (contactListId) {
+          const data = await findContactList(contactListId);
+          setContactList(data || {});
+        }
+      } catch (error) {
+        console.error('Erro ao buscar lista de contatos:', error);
+        setContactList({});
+        toast.error('Erro ao carregar informações da lista de contatos');
+      } finally {
+        setContactListLoading(false);
+      }
+    };
+    
+    fetchContactList();
+  }, [contactListId]); // Removido findContactList das dependências
 
   useEffect(() => {
     dispatch({ type: "RESET" });
@@ -133,56 +122,62 @@ const ContactListItems = () => {
   }, [searchParam]);
 
   useEffect(() => {
+    // Só executa se tiver contactListId válido
+    if (!contactListId || contactListId === 'undefined' || contactListId === 'null') {
+      setLoading(false);
+      return;
+    }
+
     setLoading(true);
+    
     const delayDebounceFn = setTimeout(() => {
       const fetchContacts = async () => {
         try {
-          const { data } = await api.get(`contact-list-items`, {
-            params: { searchParam, pageNumber, contactListId },
-          });
+          const { data } = await api.get(
+            `/contact-list-items`,
+            {
+              params: { 
+                contactListId,
+                searchParam, 
+                pageNumber 
+              },
+            }
+          );
+          
           dispatch({ type: "LOAD_CONTACTS", payload: data.contacts });
           setHasMore(data.hasMore);
-          setLoading(false);
         } catch (err) {
+          console.error('Erro ao carregar contatos:', err);
           toastError(err);
+          dispatch({ type: "RESET" }); // Limpa a lista em caso de erro
+        } finally {
+          setLoading(false);
         }
       };
+      
       fetchContacts();
     }, 500);
+    
     return () => clearTimeout(delayDebounceFn);
   }, [searchParam, pageNumber, contactListId]);
 
   useEffect(() => {
-    const companyId = localStorage.getItem("companyId");
-    const socket = socketConnection({ companyId });
+    const socket = socketConnection({ companyId: user.companyId });
 
-    socket.on(`company-${companyId}-ContactListItem`, (data) => {
+    socket.on("contact", (data) => {
       if (data.action === "update" || data.action === "create") {
-        dispatch({ type: "UPDATE_CONTACTS", payload: data.record });
+        dispatch({ type: "UPDATE_CONTACTS", payload: data.contact });
       }
 
       if (data.action === "delete") {
-        dispatch({ type: "DELETE_CONTACT", payload: +data.id });
-      }
-
-      if (data.action === "reload") {
-        dispatch({ type: "LOAD_CONTACTS", payload: data.records });
+        dispatch({ type: "DELETE_CONTACT", payload: +data.contactId });
       }
     });
-
-    socket.on(
-      `company-${companyId}-ContactListItem-${contactListId}`,
-      (data) => {
-        if (data.action === "reload") {
-          dispatch({ type: "LOAD_CONTACTS", payload: data.records });
-        }
-      }
-    );
 
     return () => {
       socket.disconnect();
     };
-  }, [contactListId]);
+  }, [user]);
 
   const handleSearch = (event) => {
     setSearchParam(event.target.value.toLowerCase());
@@ -206,7 +201,7 @@ const ContactListItems = () => {
   const handleDeleteContact = async (contactId) => {
     try {
       await api.delete(`/contact-list-items/${contactId}`);
-      toast.success(i18n.t("contacts.toasts.deleted"));
+      toast.success(i18n.t("contactListItems.toasts.deleted"));
     } catch (err) {
       toastError(err);
     }
@@ -220,7 +215,7 @@ const ContactListItems = () => {
       const formData = new FormData();
       formData.append("file", fileUploadRef.current.files[0]);
       await api.request({
-        url: `contact-lists/${contactListId}/upload`,
+        url: `/contact-lists/${contactListId}/contacts-import`,
         method: "POST",
         data: formData,
       });
@@ -246,13 +241,13 @@ const ContactListItems = () => {
   };
 
   return (
-    <MainContainer className={classes.mainContainer}>
+    <div className="h-screen flex flex-col bg-[#F9F9F9]">
       <ContactListItemModal
         open={contactListItemModalOpen}
         onClose={handleCloseContactListItemModal}
         aria-labelledby="form-dialog-title"
         contactId={selectedContactId}
-      ></ContactListItemModal>
+      />
       <ConfirmationModal
         title={
           deletingContact
@@ -274,78 +269,62 @@ const ContactListItems = () => {
         ) : (
           <>
             {i18n.t("contactListItems.confirmationModal.importMessage")}
+            <br />
             <a href={planilhaExemplo} download="planilha.xlsx">
-              Clique aqui para baixar planilha exemplo.
+              Baixar planilha exemplo.
             </a>
           </>
         )}
       </ConfirmationModal>
-      <MainHeader>
-        <Grid style={{ width: "99.6%" }} container>
-          <Grid xs={12} sm={5} item>
-            <Title>{contactList.name}</Title>
-          </Grid>
-          <Grid xs={12} sm={7} item>
-            <Grid spacing={2} container>
-              <Grid xs={12} sm={6} item>
-                <TextField
-                  fullWidth
-                  placeholder={i18n.t("contactListItems.searchPlaceholder")}
-                  type="search"
+      
+      <div className="flex-1 p-4 overflow-y-auto" onScroll={handleScroll}>
+        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 h-full">
+          <div className="flex justify-between items-center mb-6">
+            <div className="flex items-center space-x-4">
+              <Button
+                variant="outline"
+                className="border-[#DDDDDD] text-[#00142a] hover:bg-[#00142a] hover:text-white h-10"
+                style={{ borderRadius: "100px" }}
+                onClick={goToContactLists}
+              >
+                ← Voltar
+              </Button>
+              <h1 className="text-2xl font-semibold text-[#00142a]">
+                {contactListLoading ? "Carregando..." : 
+                 contactList?.name ? `${contactList.name} - ` : ""}{i18n.t("contactListItems.title")}
+              </h1>
+            </div>
+            <div className="flex items-center space-x-4">
+              <div className="relative">
+                <Search className="absolute left-3 top-3 h-4 w-4 text-[#5E5E5E]" />
+                <Input
+                  placeholder={i18n.t("contacts.searchPlaceholder")}
                   value={searchParam}
                   onChange={handleSearch}
-                  InputProps={{
-                    startAdornment: (
-                      <InputAdornment position="start">
-                        <SearchIcon style={{ color: "gray" }} />
-                      </InputAdornment>
-                    ),
-                  }}
+                  className="pl-10 h-12 border-[#DDDDDD] focus:border-[#00142a] w-64"
+                  style={{ borderRadius: "12px" }}
                 />
-              </Grid>
-              <Grid xs={4} sm={2} item>
-                <Button
-                  fullWidth
-                  variant="contained"
-                  color="primary"
-                  onClick={goToContactLists}
-                >
-                  {i18n.t("contactListItems.buttons.lists")}
-                </Button>
-              </Grid>
-              <Grid xs={4} sm={2} item>
-                <Button
-                  fullWidth
-                  variant="contained"
-                  color="primary"
-                  onClick={() => {
-                    fileUploadRef.current.value = null;
-                    fileUploadRef.current.click();
-                  }}
-                >
-                  {i18n.t("contactListItems.buttons.import")}
-                </Button>
-              </Grid>
-              <Grid xs={4} sm={2} item>
-                <Button
-                  fullWidth
-                  variant="contained"
-                  color="primary"
-                  onClick={handleOpenContactListItemModal}
-                >
-                  {i18n.t("contactListItems.buttons.add")}
-                </Button>
-              </Grid>
-            </Grid>
-          </Grid>
-        </Grid>
-      </MainHeader>
-      <Paper
-        className={classes.mainPaper}
-        variant="outlined"
-        onScroll={handleScroll}
-      >
-        <>
+              </div>
+              <Button
+                variant="outline"
+                className="border-[#DDDDDD] text-[#00142a] hover:bg-[#00142a] hover:text-white h-10"
+                style={{ borderRadius: "100px" }}
+                onClick={() => fileUploadRef.current.click()}
+              >
+                <Download className="h-4 w-4 mr-2" />
+                {i18n.t("contactListItems.buttons.import")}
+              </Button>
+              <Button
+                className="bg-[#00142a] hover:bg-[#001222] text-white h-10"
+                style={{ borderRadius: "100px" }}
+                onClick={handleOpenContactListItemModal}
+              >
+                <Plus className="h-4 w-4 mr-2" />
+                {i18n.t("contactListItems.buttons.add")}
+              </Button>
+            </div>
+          </div>
+
           <input
             style={{ display: "none" }}
             id="upload"
@@ -357,78 +336,90 @@ const ContactListItems = () => {
             }}
             ref={fileUploadRef}
           />
-        </>
-        <Table size="small">
-          <TableHead>
-            <TableRow>
-              <TableCell align="center" style={{ width: "0%" }}>
-                #
-              </TableCell>
-              <TableCell>{i18n.t("contactListItems.table.name")}</TableCell>
-              <TableCell align="center">
-                {i18n.t("contactListItems.table.number")}
-              </TableCell>
-              <TableCell align="center">
-                {i18n.t("contactListItems.table.email")}
-              </TableCell>
-              <TableCell align="center">
-                {i18n.t("contactListItems.table.actions")}
-              </TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            <>
-              {contacts.map((contact) => (
-                <TableRow key={contact.id}>
-                  <TableCell align="center" style={{ width: "0%" }}>
-                    <IconButton>
+
+          <div className="border border-[#DDDDDD] rounded-lg overflow-hidden">
+            <div className="grid grid-cols-5 gap-4 p-4 bg-gray-50 border-b border-[#DDDDDD] font-medium text-[#00142a]">
+              <div className="text-center">Status</div>
+              <div>{i18n.t("contactListItems.table.name")}</div>
+              <div className="text-center">{i18n.t("contactListItems.table.number")}</div>
+              <div className="text-center">{i18n.t("contactListItems.table.email")}</div>
+              <div className="text-center">{i18n.t("contactListItems.table.actions")}</div>
+            </div>
+            
+            {loading ? (
+              <div className="p-8 text-center text-[#5E5E5E]">
+                Carregando contatos...
+              </div>
+            ) : (
+              <div className="divide-y divide-[#DDDDDD]">
+                {contacts.map((contact) => (
+                  <div key={contact.id} className="grid grid-cols-5 gap-4 p-4 hover:bg-gray-50 transition-colors">
+                    <div className="flex justify-center items-center">
                       {contact.isWhatsappValid ? (
-                        <CheckCircleIcon
-                          titleAccess="Whatsapp Válido"
-                          htmlColor="green"
-                        />
+                        <CheckCircle className="h-5 w-5 text-green-600" title="WhatsApp Válido" />
                       ) : (
-                        <BlockIcon
-                          titleAccess="Whatsapp Inválido"
-                          htmlColor="grey"
-                        />
+                        <XCircle className="h-5 w-5 text-gray-400" title="WhatsApp Inválido" />
                       )}
-                    </IconButton>
-                  </TableCell>
-                  <TableCell>{contact.name}</TableCell>
-                  <TableCell align="center">{contact.number}</TableCell>
-                  <TableCell align="center">{contact.email}</TableCell>
-                  <TableCell align="center">
-                    <IconButton
-                      size="small"
-                      onClick={() => hadleEditContact(contact.id)}
-                    >
-                      <EditIcon />
-                    </IconButton>
-                    <Can
-                      role={user.profile}
-                      perform="contacts-page:deleteContact"
-                      yes={() => (
-                        <IconButton
-                          size="small"
-                          onClick={() => {
-                            setConfirmOpen(true);
-                            setDeletingContact(contact);
-                          }}
-                        >
-                          <DeleteOutlineIcon />
-                        </IconButton>
-                      )}
-                    />
-                  </TableCell>
-                </TableRow>
-              ))}
-              {loading && <TableRowSkeleton columns={4} />}
-            </>
-          </TableBody>
-        </Table>
-      </Paper>
-    </MainContainer>
+                    </div>
+                    
+                    <div className="flex items-center">
+                      <span className="text-[#00142a] font-medium">{contact.name}</span>
+                    </div>
+                    
+                    <div className="flex justify-center items-center">
+                      <Badge variant="secondary" className="bg-green-100 text-green-800">
+                        {contact.number}
+                      </Badge>
+                    </div>
+                    
+                    <div className="flex justify-center items-center">
+                      <span className="text-[#5E5E5E]">{contact.email || "-"}</span>
+                    </div>
+                    
+                    <div className="flex justify-center space-x-2">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="h-10 w-10 p-0 border-[#DDDDDD] hover:bg-blue-50 hover:border-blue-300"
+                        onClick={() => hadleEditContact(contact.id)}
+                        title="Editar"
+                      >
+                        <Edit className="h-4 w-4 text-blue-600" />
+                      </Button>
+
+                      <Can
+                        role={user.profile}
+                        perform="contacts-page:deleteContact"
+                        yes={() => (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="h-10 w-10 p-0 border-[#DDDDDD] hover:bg-red-50 hover:border-red-300"
+                            onClick={() => {
+                              setConfirmOpen(true);
+                              setDeletingContact(contact);
+                            }}
+                            title="Excluir"
+                          >
+                            <Trash2 className="h-4 w-4 text-red-600" />
+                          </Button>
+                        )}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+            
+            {!loading && contacts.length === 0 && (
+              <div className="p-8 text-center text-[#5E5E5E]">
+                Nenhum contato encontrado
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
   );
 };
 

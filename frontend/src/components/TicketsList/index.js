@@ -1,76 +1,15 @@
 import React, { useState, useEffect, useReducer, useContext } from "react";
 
-import { makeStyles } from "@material-ui/core/styles";
-import List from "@material-ui/core/List";
-import Paper from "@material-ui/core/Paper";
+// Shadcn/UI Components
+import { Card } from "../ui/card";
 
 import TicketListItem from "../TicketListItem";
 import TicketsListSkeleton from "../TicketsListSkeleton";
 
 import useTickets from "../../hooks/useTickets";
 import { i18n } from "../../translate/i18n";
-import { ListSubheader } from "@material-ui/core";
 import { AuthContext } from "../../context/Auth/AuthContext";
 import { socketConnection } from "../../services/socket";
-
-const useStyles = makeStyles((theme) => ({
-  ticketsListWrapper: {
-    position: "relative",
-    display: "flex",
-    height: "100%",
-    flexDirection: "column",
-    overflow: "hidden",
-    borderTopRightRadius: 0,
-    borderBottomRightRadius: 0,
-  },
-
-  ticketsList: {
-    flex: 1,
-    overflowY: "scroll",
-    ...theme.scrollbarStyles,
-    borderTop: "2px solid rgba(0, 0, 0, 0.12)",
-  },
-
-  ticketsListHeader: {
-    color: "rgb(67, 83, 105)",
-    zIndex: 2,
-    backgroundColor: "white",
-    borderBottom: "1px solid rgba(0, 0, 0, 0.12)",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-
-  ticketsCount: {
-    fontWeight: "normal",
-    color: "rgb(104, 121, 146)",
-    marginLeft: "8px",
-    fontSize: "14px",
-  },
-
-  noTicketsText: {
-    textAlign: "center",
-    color: "rgb(104, 121, 146)",
-    fontSize: "14px",
-    lineHeight: "1.4",
-  },
-
-  noTicketsTitle: {
-    textAlign: "center",
-    fontSize: "16px",
-    fontWeight: "600",
-    margin: "0px",
-  },
-
-  noTicketsDiv: {
-    display: "flex",
-    height: "100px",
-    margin: 40,
-    flexDirection: "column",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-}));
 
 const reducer = (state, action) => {
   if (action.type === "LOAD_TICKETS") {
@@ -160,7 +99,6 @@ const TicketsList = ({
   showAll,
   selectedQueueIds,
 }) => {
-  const classes = useStyles();
   const [pageNumber, setPageNumber] = useState(1);
   const [ticketsList, dispatch] = useReducer(reducer, []);
   const { user } = useContext(AuthContext);
@@ -268,54 +206,57 @@ const TicketsList = ({
   };
 
   return (
-    <div className={classes.ticketsListWrapper}>
-      <Paper
-        square
-        name="closed"
-        elevation={0}
-        className={classes.ticketsList}
+    <div className="relative flex h-full flex-col overflow-hidden">
+      <Card 
+        className="flex-1 overflow-y-auto border-t-2 border-[#DDDDDD] rounded-none"
+        style={{ 
+          borderTopRightRadius: 0,
+          borderBottomRightRadius: 0,
+          scrollbarWidth: 'thin',
+          scrollbarColor: '#DDDDDD #F9F9F9'
+        }}
         onScroll={handleScroll}
       >
-        <List style={{ paddingTop: 0 }}>
+        <div style={{ paddingTop: 0 }}>
           {status === "open" && (
-            <ListSubheader className={classes.ticketsListHeader}>
-              <div>
+            <div className="sticky top-0 z-10 bg-white border-b border-[#DDDDDD] p-4 flex items-center justify-between">
+              <div className="text-[#00142a] font-medium text-sm">
                 {i18n.t("ticketsList.assignedHeader")}
-                <span className={classes.ticketsCount}>
+                <span className="ml-2 text-[#5E5E5E] font-normal text-sm">
                   {ticketsList.length}
                 </span>
               </div>
-            </ListSubheader>
+            </div>
           )}
           {status === "pending" && (
-            <ListSubheader className={classes.ticketsListHeader}>
-              <div>
+            <div className="sticky top-0 z-10 bg-white border-b border-[#DDDDDD] p-4 flex items-center justify-between">
+              <div className="text-[#00142a] font-medium text-sm">
                 {i18n.t("ticketsList.pendingHeader")}
-                <span className={classes.ticketsCount}>
+                <span className="ml-2 text-[#5E5E5E] font-normal text-sm">
                   {ticketsList.length}
                 </span>
               </div>
-            </ListSubheader>
+            </div>
           )}
           {ticketsList.length === 0 && !loading ? (
-            <div className={classes.noTicketsDiv}>
-              <span className={classes.noTicketsTitle}>
+            <div className="flex flex-col items-center justify-center h-24 mx-10 my-10">
+              <h3 className="text-center text-[#00142a] text-base font-semibold mb-2">
                 {i18n.t("ticketsList.noTicketsTitle")}
-              </span>
-              <p className={classes.noTicketsText}>
+              </h3>
+              <p className="text-center text-[#5E5E5E] text-sm leading-relaxed">
                 {i18n.t("ticketsList.noTicketsMessage")}
               </p>
             </div>
           ) : (
-            <>
+            <div>
               {ticketsList.map((ticket) => (
                 <TicketListItem ticket={ticket} key={ticket.id} />
               ))}
-            </>
+            </div>
           )}
           {loading && <TicketsListSkeleton />}
-        </List>
-      </Paper>
+        </div>
+      </Card>
     </div>
   );
 };

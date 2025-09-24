@@ -5,55 +5,22 @@ import { Formik, Form, Field } from "formik";
 import { toast } from "react-toastify";
 import { useHistory } from "react-router-dom";
 
-import { makeStyles } from "@material-ui/core/styles";
-import { green } from "@material-ui/core/colors";
-import Button from "@material-ui/core/Button";
-import TextField from "@material-ui/core/TextField";
-import Dialog from "@material-ui/core/Dialog";
-import DialogActions from "@material-ui/core/DialogActions";
-import DialogContent from "@material-ui/core/DialogContent";
-import DialogTitle from "@material-ui/core/DialogTitle";
-import CircularProgress from "@material-ui/core/CircularProgress";
+// Shadcn/UI Components
+import { Button } from "../ui/button";
+import { Input } from "../ui/input";
+import { Dialog, DialogContent } from "../ui/dialog";
+
+// Lucide React Icons
+import { X, Save, User, MessageSquare, Calendar, Clock } from "lucide-react";
 
 import { i18n } from "../../translate/i18n";
 
 import api from "../../services/api";
 import toastError from "../../errors/toastError";
-import { FormControl } from "@material-ui/core";
 import Autocomplete from "@material-ui/lab/Autocomplete";
 import moment from "moment"
 import { AuthContext } from "../../context/Auth/AuthContext";
 import { isArray, capitalize } from "lodash";
-
-const useStyles = makeStyles(theme => ({
-	root: {
-		display: "flex",
-		flexWrap: "wrap",
-	},
-	multFieldLine: {
-		display: "flex",
-		"& > *:not(:last-child)": {
-			marginRight: theme.spacing(1),
-		},
-	},
-
-	btnWrapper: {
-		position: "relative",
-	},
-
-	buttonProgress: {
-		color: green[500],
-		position: "absolute",
-		top: "50%",
-		left: "50%",
-		marginTop: -12,
-		marginLeft: -12,
-	},
-	formControl: {
-		margin: theme.spacing(1),
-		minWidth: 120,
-	},
-}));
 
 const ScheduleSchema = Yup.object().shape({
 	body: Yup.string()
@@ -64,7 +31,6 @@ const ScheduleSchema = Yup.object().shape({
 });
 
 const ScheduleModal = ({ open, onClose, scheduleId, contactId, cleanContact, reload }) => {
-	const classes = useStyles();
 	const history = useHistory();
 	const { user } = useContext(AuthContext);
 
@@ -155,17 +121,22 @@ const ScheduleModal = ({ open, onClose, scheduleId, contactId, cleanContact, rel
 	};
 
 	return (
-		<div className={classes.root}>
-			<Dialog
-				open={open}
-				onClose={handleClose}
-				maxWidth="xs"
-				fullWidth
-				scroll="paper"
-			>
-				<DialogTitle id="form-dialog-title">
-					{schedule.status === 'ERRO' ? 'Erro de Envio' : `Mensagem ${capitalize(schedule.status)}`}
-				</DialogTitle>
+		<Dialog open={open} onOpenChange={(open) => !open && handleClose()}>
+			<DialogContent className="max-w-full w-full h-full max-h-full p-0 m-0 rounded-none">
+				<div className="flex justify-between items-center mb-4 p-6 pb-0">
+					<h2 className="text-lg font-semibold text-[#00142a]">
+						{schedule.status === 'ERRO' ? 'Erro de Envio' : `Mensagem ${capitalize(schedule.status)}`}
+					</h2>
+					<Button
+						variant="ghost"
+						size="sm"
+						className="h-10 w-10 p-0 hover:bg-gray-100"
+						onClick={handleClose}
+					>
+						<X className="h-5 w-5" />
+					</Button>
+				</div>
+
 				<Formik
 					initialValues={schedule}
 					enableReinitialize={true}
@@ -177,97 +148,122 @@ const ScheduleModal = ({ open, onClose, scheduleId, contactId, cleanContact, rel
 						}, 400);
 					}}
 				>
-					{({ touched, errors, isSubmitting, values }) => (
-						<Form>
-							<DialogContent dividers>
-								<div className={classes.multFieldLine}>
-									<FormControl
-										variant="outlined"
-										fullWidth
-									>
-										<Autocomplete
-											fullWidth
-											value={currentContact}
-											options={contacts}
-											onChange={(e, contact) => {
-												const contactId = contact ? contact.id : '';
-												setSchedule({ ...schedule, contactId });
-												setCurrentContact(contact ? contact : initialContact);
-											}}
-											getOptionLabel={(option) => option.name}
-											getOptionSelected={(option, value) => {
-												return value.id === option.id
-											}}
-											renderInput={(params) => <TextField {...params} variant="outlined" placeholder="Contato" />}
+					{({ touched, errors, isSubmitting, values, setFieldValue }) => (
+						<Form className="space-y-3 px-6 flex-1 overflow-y-auto">
+							<div>
+								<label className="block text-sm font-medium text-[#00142a] mb-1">
+									<User className="inline h-4 w-4 mr-2" />
+									Contato
+								</label>
+								<Autocomplete
+									fullWidth
+									value={currentContact}
+									options={contacts}
+									onChange={(e, contact) => {
+										const contactId = contact ? contact.id : '';
+										setSchedule({ ...schedule, contactId });
+										setCurrentContact(contact ? contact : initialContact);
+										setFieldValue('contactId', contactId);
+									}}
+									getOptionLabel={(option) => option.name}
+									getOptionSelected={(option, value) => {
+										return value.id === option.id
+									}}
+									renderInput={(params) => (
+										<Input 
+											{...params} 
+											placeholder="Selecione um contato"
+											className="h-10 border-[#DDDDDD] focus:border-[#00142a]"
+											style={{ borderRadius: "12px" }}
 										/>
-									</FormControl>
-								</div>
-								<br />
-								<div className={classes.multFieldLine}>
-									<Field
-										as={TextField}
-										rows={9}
-										multiline={true}
-										label={i18n.t("scheduleModal.form.body")}
-										name="body"
-										error={touched.body && Boolean(errors.body)}
-										helperText={touched.body && errors.body}
-										variant="outlined"
-										margin="dense"
-										fullWidth
-									/>
-								</div>
-								<br />
-								<div className={classes.multFieldLine}>
-									<Field
-										as={TextField}
-										label={i18n.t("scheduleModal.form.sendAt")}
-										type="datetime-local"
-										name="sendAt"
-										InputLabelProps={{
-										  shrink: true,
-										}}
-										error={touched.sendAt && Boolean(errors.sendAt)}
-										helperText={touched.sendAt && errors.sendAt}
-										variant="outlined"
-										fullWidth
-									/>
-								</div>
-							</DialogContent>
-							<DialogActions>
+									)}
+								/>
+								{touched.contactId && errors.contactId && (
+									<p className="text-red-500 text-sm mt-1">{errors.contactId}</p>
+								)}
+							</div>
+
+							<div>
+								<label className="block text-sm font-medium text-[#00142a] mb-1">
+									<MessageSquare className="inline h-4 w-4 mr-2" />
+									{i18n.t("scheduleModal.form.body")}
+								</label>
+								<Field name="body">
+									{({ field }) => (
+										<textarea
+											{...field}
+											rows={4}
+											placeholder="Digite sua mensagem..."
+											className="w-full p-2 border border-[#DDDDDD] rounded-lg focus:border-[#00142a] focus:outline-none resize-none"
+											style={{ borderRadius: "12px" }}
+										/>
+									)}
+								</Field>
+								{touched.body && errors.body && (
+									<p className="text-red-500 text-sm mt-1">{errors.body}</p>
+								)}
+							</div>
+
+							<div>
+								<label className="block text-sm font-medium text-[#00142a] mb-1">
+									<Calendar className="inline h-4 w-4 mr-2" />
+									{i18n.t("scheduleModal.form.sendAt")}
+								</label>
+								<Field name="sendAt">
+									{({ field }) => (
+										<Input
+											{...field}
+											type="datetime-local"
+											className="h-10 border-[#DDDDDD] focus:border-[#00142a]"
+											style={{ borderRadius: "12px" }}
+										/>
+									)}
+								</Field>
+								{touched.sendAt && errors.sendAt && (
+									<p className="text-red-500 text-sm mt-1">{errors.sendAt}</p>
+								)}
+							</div>
+
+							<div className="flex justify-end space-x-3 pt-3 px-6 pb-6 border-t border-[#DDDDDD]">
 								<Button
+									type="button"
+									variant="outline"
 									onClick={handleClose}
-									color="secondary"
 									disabled={isSubmitting}
-									variant="outlined"
+									className="h-10 border-[#DDDDDD] text-[#5E5E5E] hover:bg-gray-50"
+									style={{ borderRadius: "100px" }}
 								>
 									{i18n.t("scheduleModal.buttons.cancel")}
 								</Button>
-								{ (schedule.sentAt === null || schedule.sentAt === "") && (
+								
+								{(schedule.sentAt === null || schedule.sentAt === "") && (
 									<Button
 										type="submit"
-										color="primary"
 										disabled={isSubmitting}
-										variant="contained"
-										className={classes.btnWrapper}
+										className="bg-[#00142a] hover:bg-[#001222] text-white h-10 px-6"
+										style={{ borderRadius: "100px" }}
 									>
-										{scheduleId
-											? `${i18n.t("scheduleModal.buttons.okEdit")}`
-											: `${i18n.t("scheduleModal.buttons.okAdd")}`}
-										{isSubmitting && (
-											<CircularProgress
-												size={24}
-												className={classes.buttonProgress}
-											/>
+										{isSubmitting ? (
+											<>
+												<Clock className="h-4 w-4 mr-2 animate-spin" />
+												Enviando...
+											</>
+										) : (
+											<>
+												<Save className="h-4 w-4 mr-2" />
+												{scheduleId
+													? `${i18n.t("scheduleModal.buttons.okEdit")}`
+													: `${i18n.t("scheduleModal.buttons.okAdd")}`}
+											</>
 										)}
 									</Button>
 								)}
-							</DialogActions>
+							</div>
 						</Form>
 					)}
 				</Formik>
-			</Dialog>
-		</div>
+			</DialogContent>
+		</Dialog>
 	);
 };
 

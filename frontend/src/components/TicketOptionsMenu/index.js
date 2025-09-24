@@ -1,7 +1,12 @@
 import React, { useContext, useEffect, useRef, useState } from "react";
 
-import MenuItem from "@material-ui/core/MenuItem";
-import Menu from "@material-ui/core/Menu";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "../ui/dropdown-menu";
 
 import { i18n } from "../../translate/i18n";
 import api from "../../services/api";
@@ -13,7 +18,7 @@ import { AuthContext } from "../../context/Auth/AuthContext";
 
 import ScheduleModal from "../ScheduleModal";
 
-const TicketOptionsMenu = ({ ticket, menuOpen, handleClose, anchorEl }) => {
+const TicketOptionsMenu = ({ ticket, menuOpen, handleClose, children }) => {
 	const [confirmationOpen, setConfirmationOpen] = useState(false);
 	const [transferTicketModalOpen, setTransferTicketModalOpen] = useState(false);
 	const isMounted = useRef(true);
@@ -65,38 +70,34 @@ const TicketOptionsMenu = ({ ticket, menuOpen, handleClose, anchorEl }) => {
 
 	return (
 		<>
-			<Menu
-				id="menu-appbar"
-				anchorEl={anchorEl}
-				getContentAnchorEl={null}
-				anchorOrigin={{
-					vertical: "bottom",
-					horizontal: "right",
-				}}
-				keepMounted
-				transformOrigin={{
-					vertical: "top",
-					horizontal: "right",
-				}}
-				open={menuOpen}
-				onClose={handleClose}
-			>
-				<MenuItem onClick={handleOpenScheduleModal}>
-					{i18n.t("ticketOptionsMenu.schedule")}
-				</MenuItem>
-				<MenuItem onClick={handleOpenTransferModal}>
-					{i18n.t("ticketOptionsMenu.transfer")}
-				</MenuItem>
-				<Can
-					role={user.profile}
-					perform="ticket-options:deleteTicket"
-					yes={() => (
-						<MenuItem onClick={handleOpenConfirmationModal}>
-							{i18n.t("ticketOptionsMenu.delete")}
-						</MenuItem>
-					)}
-				/>
-			</Menu>
+			<DropdownMenu open={menuOpen} onOpenChange={(open) => !open && handleClose()}>
+				<DropdownMenuTrigger asChild>
+					{children}
+				</DropdownMenuTrigger>
+				<DropdownMenuContent align="end" className="w-56">
+					<DropdownMenuItem onClick={handleOpenScheduleModal} className="cursor-pointer hover:bg-gray-100">
+						{i18n.t("ticketOptionsMenu.schedule")}
+					</DropdownMenuItem>
+					<DropdownMenuItem onClick={handleOpenTransferModal} className="cursor-pointer hover:bg-gray-100">
+						{i18n.t("ticketOptionsMenu.transfer")}
+					</DropdownMenuItem>
+					<Can
+						role={user.profile}
+						perform="ticket-options:deleteTicket"
+						yes={() => (
+							<>
+								<DropdownMenuSeparator />
+								<DropdownMenuItem 
+									onClick={handleOpenConfirmationModal} 
+									className="cursor-pointer text-red-600 hover:bg-red-50 hover:text-red-700"
+								>
+									{i18n.t("ticketOptionsMenu.delete")}
+								</DropdownMenuItem>
+							</>
+						)}
+					/>
+				</DropdownMenuContent>
+			</DropdownMenu>
 			<ConfirmationModal
 				title={`${i18n.t("ticketOptionsMenu.confirmationModal.title")}${
 					ticket.id

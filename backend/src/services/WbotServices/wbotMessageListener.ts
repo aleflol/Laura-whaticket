@@ -11,14 +11,11 @@ import {
   getContentType,
   jidNormalizedUser,
   MediaType,
-  MessageUpsertType,
   proto,
-  WAMessage,
-  BinaryNode,
   WAMessageStubType,
   WAMessageUpdate,
   delay,
-} from "@whiskeysockets/baileys";
+} from "baileys";
 import Contact from "../../models/Contact";
 import Ticket from "../../models/Ticket";
 import Message from "../../models/Message";
@@ -58,7 +55,7 @@ type Session = WASocket & {
 
 interface ImessageUpsert {
   messages: proto.IWebMessageInfo[];
-  type: MessageUpsertType;
+  type: "notify" | "append";
 }
 
 interface IMe {
@@ -67,7 +64,7 @@ interface IMe {
 }
 
 interface IMessage {
-  messages: WAMessage[];
+  messages: proto.IWebMessageInfo[];
   isLatest: boolean;
 }
 
@@ -77,6 +74,12 @@ const writeFileAsync = promisify(writeFile);
 
 const getTypeMessage = (msg: proto.IWebMessageInfo): string => {
   try {
+    // Ignorar mensagens do Meta AI que podem causar problemas
+    if (msg.key.remoteJid?.includes('@bot')) {
+      console.log(`🤖 Mensagem do bot/Meta AI ignorada: ${msg.key.remoteJid}`);
+      return "botMessage"; // Tipo personalizado para bots
+    }
+
     // verificar se o type é um viewOnceMessage
     let type = getContentType(msg.message)
 
@@ -1014,7 +1017,7 @@ export const verifyRating = (ticketTraking: TicketTraking) => {
 };
 
 const handleRating = async (
-  msg: WAMessage,
+  msg: proto.IWebMessageInfo,
   ticket: Ticket,
   ticketTraking: TicketTraking
 ) => {
@@ -1079,7 +1082,7 @@ const handleRating = async (
   }
 };
 
-const handleChartbot = async (ticket: Ticket, msg: WAMessage, wbot: Session, dontReadTheFirstQuestion: boolean = false) => {
+const handleChartbot = async (ticket: Ticket, msg: proto.IWebMessageInfo, wbot: Session, dontReadTheFirstQuestion: boolean = false) => {
 
 
 
@@ -1422,6 +1425,27 @@ const handleMessage = async (
   companyId: number
 ): Promise<void> => {
   if (!isValidMsg(msg)) return;
+  
+  // Filtros para mensagens problemáticas
+  try {
+    // Ignorar mensagens do Meta AI e outros bots
+    if (msg.key.remoteJid?.includes('@bot')) {
+      console.log(`🤖 Mensagem de bot ignorada: ${msg.key.remoteJid}`);
+      return;
+    }
+
+    // Verificar se é uma mensagem com tipo não suportado
+    const msgType = getTypeMessage(msg);
+    if (msgType === "botMessage" || !msgType) {
+      console.log(`⚠️ Tipo de mensagem não suportado ou não reconhecido: ${msgType}`);
+      return;
+    }
+
+  } catch (error: any) {
+    console.error(`❌ Erro ao processar tipo de mensagem:`, error.message);
+    return;
+  }
+
   try {
     let msgContact: IMe;
     let groupContact: Contact | undefined;
@@ -1839,15 +1863,38 @@ const handleMessage = async (
       }
     }
 
-  } catch (err) {
-    console.log(err)
+  } catch (err: any) {
+    // Tratamento específico para diferentes tipos de erro
+    if (err.message?.includes('Unknown message type')) {
+      console.warn(`⚠️ Tipo de mensagem não suportado pelo Baileys - ignorando: ${err.message}`);
+      return;
+    }
+    
+    if (err.message?.includes('SessionError') || err.message?.includes('MessageCounterError')) {
+      console.warn(`🔐 Erro de sessão/criptografia - ignorando mensagem: ${err.message}`);
+      return;
+    }
+    
+    if (err.message?.includes('Key used already or never filled')) {
+      console.warn(`🔑 Chave de criptografia já utilizada ou inválida - ignorando mensagem`);
+      return;
+    }
+
+    // Para outros erros, manter o comportamento original
+    console.error(`❌ Erro ao processar mensagem WhatsApp:`, {
+      error: err.message,
+      stack: err.stack,
+      messageKey: msg?.key,
+      remoteJid: msg?.key?.remoteJid
+    });
+    
     Sentry.captureException(err);
     logger.error(`Error handling whatsapp message: Err: ${err}`);
   }
 };
 
 const handleMsgAck = async (
-  msg: WAMessage,
+  msg: proto.IWebMessageInfo,
   chat: number | null | undefined
 ) => {
   await new Promise((r) => setTimeout(r, 500));
@@ -1950,7 +1997,7 @@ const verifyCampaignMessageAndCloseTicket = async (
   }
 };
 
-const filterMessages = (msg: WAMessage): boolean => {
+const filterMessages = (msg: proto.IWebMessageInfo): boolean => {
   if (msg.message?.protocolMessage) return false;
 
   if (
@@ -1976,29 +2023,51 @@ const wbotMessageListener = async (wbot: Session, companyId: number): Promise<vo
       if (!messages) return;
 
       messages.forEach(async (message: proto.IWebMessageInfo) => {
-
-        // if (
-        //   !message.key.fromMe &&
-        //   messageUpsert.type === "notify"
-        // ) {
-        //   (wbot as WASocket)!.readMessages([message.key]);
-        // }
-
-        const messageExists = await Message.count({
-          where: { wid: message.key.id!, companyId }
-        });
-
-        if (!messageExists) {
-
-          const body = await getBodyMessage(message);
-          const isCampaign = /\u200c/.test(body);
-
-          if (!isCampaign) {
-            await handleMessage(message, wbot, companyId);
+        try {
+          // Verificações preventivas antes de processar
+          if (!message.key?.id) {
+            console.warn('⚠️ Mensagem sem ID válido - ignorando');
+            return;
           }
 
-          await verifyCampaignMessageAndCloseTicket(message, companyId);
-          await verifyRecentCampaign(message, companyId);
+          // Verificar se é mensagem de bot problemática
+          if (message.key.remoteJid?.includes('@bot')) {
+            console.log(`🤖 Mensagem de bot/Meta AI ignorada preventivamente: ${message.key.remoteJid}`);
+            return;
+          }
+
+          const messageExists = await Message.count({
+            where: { wid: message.key.id!, companyId }
+          });
+
+          if (!messageExists) {
+            const body = await getBodyMessage(message);
+            const isCampaign = /\u200c/.test(body);
+
+            if (!isCampaign) {
+              await handleMessage(message, wbot, companyId);
+            }
+
+            await verifyCampaignMessageAndCloseTicket(message, companyId);
+            await verifyRecentCampaign(message, companyId);
+          }
+        } catch (error: any) {
+          // Tratamento específico para erros de descriptografia
+          if (error.message?.includes('Unknown message type') || 
+              error.message?.includes('SessionError') || 
+              error.message?.includes('MessageCounterError')) {
+            console.warn(`🔐 Erro de processamento/descriptografia ignorado para mensagem ${message.key?.id}: ${error.message}`);
+            return;
+          }
+
+          // Para outros erros, logar detalhadamente
+          console.error(`❌ Erro no processamento de mensagem:`, {
+            messageId: message.key?.id,
+            remoteJid: message.key?.remoteJid,
+            error: error.message
+          });
+          
+          Sentry.captureException(error);
         }
       });
     });

@@ -1,76 +1,25 @@
-import React, { useState, useEffect } from "react";
-import {
-  makeStyles,
-  Paper,
-  Grid,
-  FormControl,
-  InputLabel,
-  MenuItem,
-  TextField,
-  Table,
-  TableHead,
-  TableBody,
-  TableCell,
-  TableRow,
-  IconButton,
-  Select,
-} from "@material-ui/core";
+﻿import React, { useState, useEffect } from "react";
 import { Formik, Form, Field } from "formik";
-import ButtonWithSpinner from "../ButtonWithSpinner";
-import ConfirmationModal from "../ConfirmationModal";
-
-import { Edit as EditIcon } from "@material-ui/icons";
-
 import { toast } from "react-toastify";
-import useCompanies from "../../hooks/useCompanies";
-import usePlans from "../../hooks/usePlans";
-import ModalUsers from "../ModalUsers";
-import api from "../../services/api";
-import { head, isArray, has } from "lodash";
-import { useDate } from "../../hooks/useDate";
-
+import { head, isArray } from "lodash";
 import moment from "moment";
 
-const useStyles = makeStyles((theme) => ({
-  root: {
-    width: "100%",
-  },
-  mainPaper: {
-    width: "100%",
-    flex: 1,
-    padding: theme.spacing(2),
-  },
-  fullWidth: {
-    width: "100%",
-  },
-  tableContainer: {
-    width: "100%",
-    overflowX: "scroll",
-    ...theme.scrollbarStyles,
-  },
-  textfield: {
-    width: "100%",
-  },
-  textRight: {
-    textAlign: "right",
-  },
-  row: {
-    paddingTop: theme.spacing(2),
-    paddingBottom: theme.spacing(2),
-  },
-  control: {
-    paddingRight: theme.spacing(1),
-    paddingLeft: theme.spacing(1),
-  },
-  buttonContainer: {
-    textAlign: "right",
-    padding: theme.spacing(1),
-  },
-}));
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
+import { Input } from "../ui/input";
+import { Label } from "../ui/label";
+import { Button } from "../ui/button";
+
+import ConfirmationModal from "../ConfirmationModal";
+import ModalUsers from "../ModalUsers";
+import useCompanies from "../../hooks/useCompanies";
+import usePlans from "../../hooks/usePlans";
+import api from "../../services/api";
+import { useDate } from "../../hooks/useDate";
+import Icon from "../Icon";
 
 export function CompanyForm(props) {
   const { onSubmit, onDelete, onCancel, initialValue, loading } = props;
-  const classes = useStyles();
   const [plans, setPlans] = useState([]);
   const [modalUser, setModalUser] = useState(false);
   const [firstUser, setFirstUser] = useState({});
@@ -91,90 +40,50 @@ export function CompanyForm(props) {
 
   useEffect(() => {
     async function fetchData() {
-      const list = await listPlans();
-      setPlans(list);
+      try {
+        const list = await listPlans();
+        setPlans(list);
+      } catch (error) {
+        console.error("Error loading plans:", error);
+      }
     }
     fetchData();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
     setRecord((prev) => {
-      if (moment(initialValue).isValid()) {
-        initialValue.dueDate = moment(initialValue.dueDate).format(
-          "YYYY-MM-DD"
-        );
+      const newRecord = { ...prev, ...initialValue };
+      if (initialValue.dueDate && moment(initialValue.dueDate).isValid()) {
+        newRecord.dueDate = moment(initialValue.dueDate).format("YYYY-MM-DD");
       }
-      return {
-        ...prev,
-        ...initialValue,
-      };
+      return newRecord;
     });
   }, [initialValue]);
 
   const handleSubmit = async (data) => {
-    if (data.dueDate === "" || moment(data.dueDate).isValid() === false) {
+    if (data.dueDate === "" || !moment(data.dueDate).isValid()) {
       data.dueDate = null;
     }
     onSubmit(data);
-    setRecord({ ...initialValue, dueDate: "" });
   };
 
   const handleOpenModalUsers = async () => {
     try {
       const { data } = await api.get("/users/list", {
-        params: {
-          companyId: initialValue.id,
-        },
+        params: { companyId: initialValue.id },
       });
       if (isArray(data) && data.length) {
         setFirstUser(head(data));
       }
       setModalUser(true);
     } catch (e) {
-      toast.error(e);
+      toast.error("Erro ao carregar usuários");
     }
   };
 
   const handleCloseModalUsers = () => {
     setFirstUser({});
     setModalUser(false);
-  };
-
-  const incrementDueDate = () => {
-    const data = { ...record };
-    if (data.dueDate !== "" && data.dueDate !== null) {
-      switch (data.recurrence) {
-        case "MENSAL":
-          data.dueDate = moment(data.dueDate)
-            .add(1, "month")
-            .format("YYYY-MM-DD");
-          break;
-        case "BIMESTRAL":
-          data.dueDate = moment(data.dueDate)
-            .add(2, "month")
-            .format("YYYY-MM-DD");
-          break;
-        case "TRIMESTRAL":
-          data.dueDate = moment(data.dueDate)
-            .add(3, "month")
-            .format("YYYY-MM-DD");
-          break;
-        case "SEMESTRAL":
-          data.dueDate = moment(data.dueDate)
-            .add(6, "month")
-            .format("YYYY-MM-DD");
-          break;
-        case "ANUAL":
-          data.dueDate = moment(data.dueDate)
-            .add(12, "month")
-            .format("YYYY-MM-DD");
-          break;
-        default:
-          break;
-      }
-    }
-    setRecord(data);
   };
 
   return (
@@ -185,317 +94,451 @@ export function CompanyForm(props) {
         open={modalUser}
         onClose={handleCloseModalUsers}
       />
-      <Formik
-        enableReinitialize
-        className={classes.fullWidth}
-        initialValues={record}
-        onSubmit={(values, { resetForm }) =>
-          setTimeout(() => {
-            handleSubmit(values);
-            resetForm();
-          }, 500)
-        }
-      >
-        {(values, setValues) => (
-          <Form className={classes.fullWidth}>
-            <Grid spacing={2} justifyContent="flex-end" container>
-              <Grid xs={12} sm={6} md={4} item>
-                <Field
-                  as={TextField}
-                  label="Nome"
-                  name="name"
-                  variant="outlined"
-                  className={classes.fullWidth}
-                  margin="dense"
-                />
-              </Grid>
-              <Grid xs={12} sm={6} md={2} item>
-                <Field
-                  as={TextField}
-                  label="E-mail"
-                  name="email"
-                  variant="outlined"
-                  className={classes.fullWidth}
-                  margin="dense"
-                  required
-                />
-              </Grid>
-              <Grid xs={12} sm={6} md={2} item>
-                <Field
-                  as={TextField}
-                  label="Telefone"
-                  name="phone"
-                  variant="outlined"
-                  className={classes.fullWidth}
-                  margin="dense"
-                />
-              </Grid>
-              <Grid xs={12} sm={6} md={2} item>
-                <FormControl margin="dense" variant="outlined" fullWidth>
-                  <InputLabel htmlFor="plan-selection">Plano</InputLabel>
-                  <Field
-                    as={Select}
-                    id="plan-selection"
-                    label="Plano"
-                    labelId="plan-selection-label"
-                    name="planId"
-                    margin="dense"
-                    required
-                  >
-                    {plans.map((plan, key) => (
-                      <MenuItem key={key} value={plan.id}>
-                        {plan.name}
-                      </MenuItem>
-                    ))}
-                  </Field>
-                </FormControl>
-              </Grid>
-              <Grid xs={12} sm={6} md={2} item>
-                <FormControl margin="dense" variant="outlined" fullWidth>
-                  <InputLabel htmlFor="status-selection">Status</InputLabel>
-                  <Field
-                    as={Select}
-                    id="status-selection"
-                    label="Status"
-                    labelId="status-selection-label"
-                    name="status"
-                    margin="dense"
-                  >
-                    <MenuItem value={true}>Sim</MenuItem>
-                    <MenuItem value={false}>Não</MenuItem>
-                  </Field>
-                </FormControl>
-              </Grid>
-              <Grid xs={12} sm={6} md={2} item>
-                <FormControl margin="dense" variant="outlined" fullWidth>
-                  <InputLabel htmlFor="status-selection">Campanhas</InputLabel>
-                  <Field
-                    as={Select}
-                    id="campaigns-selection"
-                    label="Campanhas"
-                    labelId="campaigns-selection-label"
-                    name="campaignsEnabled"
-                    margin="dense"
-                  >
-                    <MenuItem value={true}>Habilitadas</MenuItem>
-                    <MenuItem value={false}>Desabilitadas</MenuItem>
-                  </Field>
-                </FormControl>
-              </Grid>
-              <Grid xs={12} sm={6} md={2} item>
-                <FormControl variant="outlined" fullWidth>
-                  <Field
-                    as={TextField}
-                    label="Data de Vencimento"
-                    type="date"
-                    name="dueDate"
-                    InputLabelProps={{
-                      shrink: true,
-                    }}
-                    variant="outlined"
-                    fullWidth
-                    margin="dense"
-                  />
-                </FormControl>
-              </Grid>
-              <Grid xs={12} sm={6} md={2} item>
-                <FormControl margin="dense" variant="outlined" fullWidth>
-                  <InputLabel htmlFor="recorrencia-selection">
-                    Recorrência
-                  </InputLabel>
-                  <Field
-                    as={Select}
-                    label="Recorrência"
-                    labelId="recorrencia-selection-label"
-                    id="recurrence"
-                    name="recurrence"
-                    margin="dense"
-                  >
-                    <MenuItem value="MENSAL">Mensal</MenuItem>
-                    <MenuItem value="BIMESTRAL">Bimestral</MenuItem>
-                    <MenuItem value="TRIMESTRAL">Trimestral</MenuItem>
-                    <MenuItem value="SEMESTRAL">Semestral</MenuItem>
-                    <MenuItem value="ANUAL">Anual</MenuItem>
-                  </Field>
-                </FormControl>
-              </Grid>
-              <Grid xs={12} item>
-                <Grid justifyContent="flex-end" spacing={1} container>
-                  <Grid xs={4} md={1} item>
-                    <ButtonWithSpinner
-                      className={classes.fullWidth}
-                      style={{ marginTop: 7 }}
-                      loading={loading}
-                      onClick={() => onCancel()}
-                      variant="contained"
+      
+      <Card className="bg-white shadow-sm" style={{ border: '1px solid #DDDDDD', borderRadius: '12px' }}>
+        <CardHeader className="pb-4" style={{ backgroundColor: '#F9F9F9', borderColor: '#DDDDDD' }}>
+          <CardTitle className="text-lg font-semibold" style={{ color: '#1E1E1E' }}>
+            {initialValue.id ? 'Editar Empresa' : 'Nova Empresa'}
+          </CardTitle>
+          <CardDescription className="text-sm" style={{ color: '#5E5E5E' }}>
+            {initialValue.id ? 'Edite os dados da empresa' : 'Cadastre uma nova empresa no sistema'}
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="p-6">
+          <Formik
+            enableReinitialize
+            initialValues={record}
+            onSubmit={(values) => handleSubmit(values)}
+          >
+            {({ values, setFieldValue }) => (
+              <Form className="w-full">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                  <div className="flex flex-col space-y-3">
+                    <Label htmlFor="name" className="text-sm font-medium" style={{ color: '#1E1E1E' }}>Nome da Empresa</Label>
+                    <Field name="name">
+                      {({ field }) => <Input {...field} placeholder="Digite o nome da empresa" className="h-10" />}
+                    </Field>
+                  </div>
+
+                  <div className="flex flex-col space-y-3">
+                    <Label htmlFor="email" className="text-sm font-medium" style={{ color: '#1E1E1E' }}>E-mail</Label>
+                    <Field name="email">
+                      {({ field }) => <Input {...field} type="email" placeholder="email@empresa.com" className="h-10" />}
+                    </Field>
+                  </div>
+
+                  <div className="flex flex-col space-y-3">
+                    <Label htmlFor="phone" className="text-sm font-medium" style={{ color: '#1E1E1E' }}>Telefone</Label>
+                    <Field name="phone">
+                      {({ field }) => <Input {...field} placeholder="(00) 00000-0000" className="h-10" />}
+                    </Field>
+                  </div>
+
+                  <div className="flex flex-col space-y-3">
+                    <Label htmlFor="planId" className="text-sm font-medium" style={{ color: '#1E1E1E' }}>Plano</Label>
+                    <Select 
+                      value={values.planId?.toString()} 
+                      onValueChange={(value) => setFieldValue('planId', value)}
                     >
-                      Limpar
-                    </ButtonWithSpinner>
-                  </Grid>
-                  {record.id !== undefined ? (
-                    <>
-                      <Grid xs={6} md={1} item>
-                        <ButtonWithSpinner
-                          style={{ marginTop: 7 }}
-                          className={classes.fullWidth}
-                          loading={loading}
-                          onClick={() => onDelete(record)}
-                          variant="contained"
-                          color="secondary"
-                        >
-                          Excluir
-                        </ButtonWithSpinner>
-                      </Grid>
-                      <Grid xs={6} md={2} item>
-                        <ButtonWithSpinner
-                          style={{ marginTop: 7 }}
-                          className={classes.fullWidth}
-                          loading={loading}
-                          onClick={() => incrementDueDate()}
-                          variant="contained"
-                          color="primary"
-                        >
-                          + Vencimento
-                        </ButtonWithSpinner>
-                      </Grid>
-                      <Grid xs={6} md={1} item>
-                        <ButtonWithSpinner
-                          style={{ marginTop: 7 }}
-                          className={classes.fullWidth}
-                          loading={loading}
-                          onClick={() => handleOpenModalUsers()}
-                          variant="contained"
-                          color="primary"
-                        >
-                          Usuário
-                        </ButtonWithSpinner>
-                      </Grid>
-                    </>
-                  ) : null}
-                  <Grid xs={6} md={1} item>
-                    <ButtonWithSpinner
-                      className={classes.fullWidth}
-                      style={{ marginTop: 7 }}
-                      loading={loading}
+                      <SelectTrigger className="h-10">
+                        <SelectValue placeholder="Selecione um plano" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {plans.map((plan) => (
+                          <SelectItem key={plan.id} value={plan.id.toString()}>
+                            {plan.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="flex flex-col space-y-3">
+                    <Label htmlFor="status" className="text-sm font-medium" style={{ color: '#1E1E1E' }}>Status</Label>
+                    <Select 
+                      value={values.status?.toString()} 
+                      onValueChange={(value) => setFieldValue('status', value === 'true')}
+                    >
+                      <SelectTrigger className="h-10">
+                        <SelectValue placeholder="Selecione o status" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="true">Ativo</SelectItem>
+                        <SelectItem value="false">Inativo</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="flex flex-col space-y-3">
+                    <Label htmlFor="campaignsEnabled" className="text-sm font-medium" style={{ color: '#1E1E1E' }}>Campanhas</Label>
+                    <Select 
+                      value={values.campaignsEnabled?.toString()} 
+                      onValueChange={(value) => setFieldValue('campaignsEnabled', value === 'true')}
+                    >
+                      <SelectTrigger className="h-10">
+                        <SelectValue placeholder="Status das campanhas" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="true">Habilitadas</SelectItem>
+                        <SelectItem value="false">Desabilitadas</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="flex flex-col space-y-3">
+                    <Label htmlFor="dueDate" className="text-sm font-medium" style={{ color: '#1E1E1E' }}>Data de Vencimento</Label>
+                    <Field name="dueDate">
+                      {({ field }) => <Input {...field} type="date" className="h-10" />}
+                    </Field>
+                  </div>
+
+                  <div className="flex flex-col space-y-3">
+                    <Label htmlFor="recurrence" className="text-sm font-medium" style={{ color: '#1E1E1E' }}>Recorrência</Label>
+                    <Select 
+                      value={values.recurrence} 
+                      onValueChange={(value) => setFieldValue('recurrence', value)}
+                    >
+                      <SelectTrigger className="h-10">
+                        <SelectValue placeholder="Selecione a recorrência" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="MENSAL">Mensal</SelectItem>
+                        <SelectItem value="BIMESTRAL">Bimestral</SelectItem>
+                        <SelectItem value="TRIMESTRAL">Trimestral</SelectItem>
+                        <SelectItem value="SEMESTRAL">Semestral</SelectItem>
+                        <SelectItem value="ANUAL">Anual</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+
+                <div className="flex justify-between items-center mt-8">
+                  <div className="flex gap-3">
+                    {initialValue.id && (
+                      <Button
+                        type="button"
+                        onClick={handleOpenModalUsers}
+                        variant="outline"
+                        className="px-4 py-2"
+                        style={{
+                          borderColor: '#b48032',
+                          color: '#b48032',
+                          borderRadius: '100px'
+                        }}
+                      >
+                        <Icon 
+                          name="user-01" 
+                          className="w-4 h-4 mr-2" 
+                          style={{ 
+                            filter: 'invert(49%) sepia(48%) saturate(1458%) hue-rotate(22deg) brightness(91%) contrast(88%)'
+                          }} 
+                        />
+                        Usuários
+                      </Button>
+                    )}
+                  </div>
+
+                  <div className="flex gap-3">
+                    <Button
+                      type="button"
+                      onClick={onCancel}
+                      variant="outline"
+                      className="px-6 py-2"
+                      style={{
+                        borderColor: '#DDDDDD',
+                        color: '#5E5E5E',
+                        borderRadius: '100px'
+                      }}
+                    >
+                      Cancelar
+                    </Button>
+                    
+                    <Button
                       type="submit"
-                      variant="contained"
-                      color="primary"
+                      disabled={loading}
+                      className="px-6 py-2"
+                      style={{
+                        backgroundColor: loading ? '#9A9A9A' : '#00142a',
+                        color: '#FFFFFF',
+                        borderRadius: '100px'
+                      }}
                     >
-                      Salvar
-                    </ButtonWithSpinner>
-                  </Grid>
-                </Grid>
-              </Grid>
-            </Grid>
-          </Form>
-        )}
-      </Formik>
+                      {loading ? (
+                        <div className="flex items-center gap-2">
+                          <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                          Salvando...
+                        </div>
+                      ) : (
+                        initialValue.id ? 'Atualizar' : 'Salvar'
+                      )}
+                    </Button>
+                    
+                    {initialValue.id && (
+                      <Button
+                        type="button"
+                        onClick={onDelete}
+                        variant="outline"
+                        className="px-4 py-2"
+                        style={{
+                          borderColor: '#F96060',
+                          color: '#F96060',
+                          borderRadius: '100px'
+                        }}
+                      >
+                        <Icon 
+                          name="trash-01" 
+                          className="w-4 h-4 mr-2" 
+                          style={{ 
+                            filter: 'invert(36%) sepia(77%) saturate(2368%) hue-rotate(336deg) brightness(101%) contrast(95%)'
+                          }} 
+                        />
+                        Excluir
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              </Form>
+            )}
+          </Formik>
+        </CardContent>
+      </Card>
     </>
   );
 }
 
-export function CompaniesManagerGrid(props) {
-  const { records, onSelect } = props;
-  const classes = useStyles();
+export function CompaniesManagerGrid({ records, onSelect, onIncrementDueDate }) {
   const { dateToClient } = useDate();
+  const [searchTerm, setSearchTerm] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 20;
 
-  const renderStatus = (row) => {
-    return row.status === false ? "Não" : "Sim";
-  };
+  // Filtrar registros baseado na busca
+  const filteredRecords = records.filter(record => 
+    record.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    record.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    record.phone.includes(searchTerm)
+  );
 
-  const renderPlan = (row) => {
-    return row.planId !== null ? row.plan.name : "-";
-  };
+  // Calcular paginação
+  const totalPages = Math.ceil(filteredRecords.length / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const endIndex = startIndex + itemsPerPage;
+  const currentRecords = filteredRecords.slice(startIndex, endIndex);
 
-  const renderCampaignsStatus = (row) => {
-    if (
-      has(row, "settings") &&
-      isArray(row.settings) &&
-      row.settings.length > 0
-    ) {
-      const setting = row.settings.find((s) => s.key === "campaignsEnabled");
-      if (setting) {
-        return setting.value === "true" ? "Habilitadas" : "Desabilitadas";
-      }
+  // Reset página quando busca muda
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm]);
+
+  const handlePreviousPage = () => {
+    if (currentPage > 1) {
+      setCurrentPage(currentPage - 1);
     }
-    return "Desabilitadas";
   };
 
-  const rowStyle = (record) => {
-    if (moment(record.dueDate).isValid()) {
-      const now = moment();
-      const dueDate = moment(record.dueDate);
-      const diff = dueDate.diff(now, "days");
-      if (diff === 5) {
-        return { backgroundColor: "#fffead" };
-      }
-      if (diff >= -3 && diff <= 4) {
-        return { backgroundColor: "#f7cc8f" };
-      }
-      if (diff === -4) {
-        return { backgroundColor: "#fa8c8c" };
-      }
+  const handleNextPage = () => {
+    if (currentPage < totalPages) {
+      setCurrentPage(currentPage + 1);
     }
-    return {};
   };
 
   return (
-    <Paper className={classes.tableContainer}>
-      <Table
-        className={classes.fullWidth}
-        size="small"
-        aria-label="a dense table"
-      >
-        <TableHead>
-          <TableRow>
-            <TableCell align="center" style={{ width: "1%" }}>
-              #
-            </TableCell>
-            <TableCell align="left">Nome</TableCell>
-            <TableCell align="left">E-mail</TableCell>
-            <TableCell align="left">Telefone</TableCell>
-            <TableCell align="left">Plano</TableCell>
-            <TableCell align="left">Campanhas</TableCell>
-            <TableCell align="left">Status</TableCell>
-            <TableCell align="left">Criada Em</TableCell>
-            <TableCell align="left">Vencimento</TableCell>
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {records.map((row, key) => (
-            <TableRow style={rowStyle(row)} key={key}>
-              <TableCell align="center" style={{ width: "1%" }}>
-                <IconButton onClick={() => onSelect(row)} aria-label="delete">
-                  <EditIcon />
-                </IconButton>
-              </TableCell>
-              <TableCell align="left">{row.name || "-"}</TableCell>
-              <TableCell align="left">{row.email || "-"}</TableCell>
-              <TableCell align="left">{row.phone || "-"}</TableCell>
-              <TableCell align="left">{renderPlan(row)}</TableCell>
-              <TableCell align="left">{renderCampaignsStatus(row)}</TableCell>
-              <TableCell align="left">{renderStatus(row)}</TableCell>
-              <TableCell align="left">{dateToClient(row.createdAt)}</TableCell>
-              <TableCell align="left">
-                {dateToClient(row.dueDate)}
-                <br />
-                <span>{row.recurrence}</span>
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </Paper>
+    <Card className="bg-white shadow-sm mt-6" style={{ border: '1px solid #DDDDDD', borderRadius: '12px' }}>
+      <CardHeader className="pb-4" style={{ backgroundColor: '#F9F9F9', borderColor: '#DDDDDD' }}>
+        <div className="flex justify-between items-center">
+          <div>
+            <CardTitle className="text-lg font-semibold" style={{ color: '#1E1E1E' }}>
+              Empresas Cadastradas
+            </CardTitle>
+            <CardDescription className="text-sm" style={{ color: '#5E5E5E' }}>
+              {filteredRecords.length} empresa(s) encontrada(s)
+            </CardDescription>
+          </div>
+          <div className="w-64">
+            <Input
+              placeholder="Buscar por nome, email ou telefone..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="h-10"
+              style={{ borderColor: '#DDDDDD' }}
+            />
+          </div>
+        </div>
+      </CardHeader>
+      <CardContent className="p-0">
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead style={{ backgroundColor: '#F9F9F9', borderBottom: '1px solid #DDDDDD' }}>
+              <tr>
+                <th className="text-left p-4" style={{ color: '#1E1E1E' }}>Nome</th>
+                <th className="text-left p-4" style={{ color: '#1E1E1E' }}>E-mail</th>
+                <th className="text-left p-4" style={{ color: '#1E1E1E' }}>Telefone</th>
+                <th className="text-left p-4" style={{ color: '#1E1E1E' }}>Status</th>
+                <th className="text-left p-4" style={{ color: '#1E1E1E' }}>Vencimento</th>
+                <th className="text-center p-4" style={{ color: '#1E1E1E' }}>Ações</th>
+              </tr>
+            </thead>
+            <tbody>
+              {currentRecords.length > 0 ? (
+                currentRecords.map((record) => (
+                  <tr 
+                    key={record.id} 
+                    className="border-b hover:bg-gray-50"
+                    style={{ borderColor: '#ECECEC' }}
+                  >
+                    <td className="p-4" style={{ color: '#1C1917' }}>{record.name}</td>
+                    <td className="p-4" style={{ color: '#5E5E5E' }}>{record.email}</td>
+                    <td className="p-4" style={{ color: '#5E5E5E' }}>{record.phone}</td>
+                    <td className="p-4">
+                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                        record.status ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
+                      }`}>
+                        {record.status ? 'Ativo' : 'Inativo'}
+                      </span>
+                    </td>
+                    <td className="p-4" style={{ color: '#5E5E5E' }}>
+                      {record.dueDate ? dateToClient(record.dueDate) : '-'}
+                    </td>
+                    <td className="p-4 text-center">
+                      <div className="flex gap-2 justify-center">
+                        <Button
+                          onClick={() => onSelect(record)}
+                          variant="outline"
+                          size="sm"
+                          className="px-3 py-1"
+                          style={{
+                            borderColor: '#b48032',
+                            color: '#b48032',
+                            borderRadius: '100px'
+                          }}
+                        >
+                          <Icon 
+                            name="edit-01" 
+                            className="w-3 h-3 mr-1" 
+                            style={{ 
+                              filter: 'invert(49%) sepia(48%) saturate(1458%) hue-rotate(22deg) brightness(91%) contrast(88%)'
+                            }} 
+                          />
+                          Editar
+                        </Button>
+                        
+                        {record.dueDate && record.recurrence && (
+                          <Button
+                            onClick={() => onIncrementDueDate(record)}
+                            variant="outline"
+                            size="sm"
+                            className="px-3 py-1"
+                            style={{
+                              borderColor: '#00142a',
+                              color: '#00142a',
+                              borderRadius: '100px'
+                            }}
+                          >
+                            <Icon 
+                              name="calendar-plus-01" 
+                              className="w-3 h-3 mr-1" 
+                              style={{ 
+                                filter: 'invert(7%) sepia(66%) saturate(1761%) hue-rotate(201deg) brightness(96%) contrast(96%)'
+                              }} 
+                            />
+                            +Venc
+                          </Button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan={6} className="text-center p-8" style={{ color: '#5E5E5E' }}>
+                    {searchTerm ? 'Nenhuma empresa encontrada para a busca.' : 'Nenhuma empresa cadastrada.'}
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+        
+        {/* Paginação */}
+        {totalPages > 1 && (
+          <div className="flex items-center justify-between p-4 border-t" style={{ borderColor: '#DDDDDD' }}>
+            <div className="text-sm" style={{ color: '#5E5E5E' }}>
+              Mostrando {startIndex + 1} a {Math.min(endIndex, filteredRecords.length)} de {filteredRecords.length} empresas
+            </div>
+            <div className="flex items-center gap-2">
+              <Button
+                onClick={handlePreviousPage}
+                disabled={currentPage === 1}
+                variant="outline"
+                size="sm"
+                style={{
+                  borderColor: '#DDDDDD',
+                  color: currentPage === 1 ? '#9A9A9A' : '#5E5E5E',
+                  borderRadius: '100px'
+                }}
+              >
+                <Icon 
+                  name="arrow-left" 
+                  className="w-4 h-4 mr-1" 
+                  style={{ 
+                    filter: currentPage === 1 ? 'invert(60%)' : 'invert(40%)'
+                  }} 
+                />
+                Anterior
+              </Button>
+              
+              <div className="flex gap-1">
+                {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
+                  <Button
+                    key={page}
+                    onClick={() => setCurrentPage(page)}
+                    variant={page === currentPage ? "default" : "outline"}
+                    size="sm"
+                    className="w-8 h-8"
+                    style={{
+                      backgroundColor: page === currentPage ? '#00142a' : 'transparent',
+                      borderColor: page === currentPage ? '#00142a' : '#DDDDDD',
+                      color: page === currentPage ? '#FFFFFF' : '#5E5E5E',
+                      borderRadius: '100px'
+                    }}
+                  >
+                    {page}
+                  </Button>
+                ))}
+              </div>
+              
+              <Button
+                onClick={handleNextPage}
+                disabled={currentPage === totalPages}
+                variant="outline"
+                size="sm"
+                style={{
+                  borderColor: '#DDDDDD',
+                  color: currentPage === totalPages ? '#9A9A9A' : '#5E5E5E',
+                  borderRadius: '100px'
+                }}
+              >
+                Próxima
+                <Icon 
+                  name="arrow-right" 
+                  className="w-4 h-4 ml-1" 
+                  style={{ 
+                    filter: currentPage === totalPages ? 'invert(60%)' : 'invert(40%)'
+                  }} 
+                />
+              </Button>
+            </div>
+          </div>
+        )}
+      </CardContent>
+    </Card>
   );
 }
 
 export default function CompaniesManager() {
-  const classes = useStyles();
-  const { list, save, update, remove } = useCompanies();
-
-  const [showConfirmDialog, setShowConfirmDialog] = useState(false);
-  const [loading, setLoading] = useState(false);
   const [records, setRecords] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [showConfirmDialog, setShowConfirmDialog] = useState(false);
   const [record, setRecord] = useState({
     name: "",
     email: "",
@@ -507,46 +550,79 @@ export default function CompaniesManager() {
     recurrence: "",
   });
 
-  useEffect(() => {
-    loadPlans();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const { list, save, update, remove } = useCompanies();
 
-  const loadPlans = async () => {
-    setLoading(true);
-    try {
-      const companyList = await list();
-      setRecords(companyList);
-    } catch (e) {
-      toast.error("Não foi possível carregar a lista de registros");
+  useEffect(() => {
+    async function fetchData() {
+      try {
+        const data = await list();
+        setRecords(data);
+      } catch (error) {
+        toast.error("Erro ao carregar empresas");
+      }
     }
-    setLoading(false);
-  };
+    fetchData();
+  }, []);
 
   const handleSubmit = async (data) => {
     setLoading(true);
     try {
-      if (data.id !== undefined) {
+      if (data.id) {
         await update(data);
       } else {
         await save(data);
       }
-      await loadPlans();
+      const newData = await list();
+      setRecords(newData);
       handleCancel();
       toast.success("Operação realizada com sucesso!");
     } catch (e) {
-      toast.error(
-        "Não foi possível realizar a operação. Verifique se já existe uma empresa com o mesmo nome ou se os campos foram preenchidos corretamente"
-      );
+      toast.error("Não foi possível realizar a operação");
     }
     setLoading(false);
+  };
+
+  const handleIncrementDueDate = async (company) => {
+    try {
+      const currentDate = moment(company.dueDate);
+      let newDate;
+
+      switch (company.recurrence) {
+        case "MENSAL":
+          newDate = currentDate.add(1, "month").format("YYYY-MM-DD");
+          break;
+        case "BIMESTRAL":
+          newDate = currentDate.add(2, "months").format("YYYY-MM-DD");
+          break;
+        case "TRIMESTRAL":
+          newDate = currentDate.add(3, "months").format("YYYY-MM-DD");
+          break;
+        case "SEMESTRAL":
+          newDate = currentDate.add(6, "months").format("YYYY-MM-DD");
+          break;
+        case "ANUAL":
+          newDate = currentDate.add(1, "year").format("YYYY-MM-DD");
+          break;
+        default:
+          newDate = currentDate.add(1, "month").format("YYYY-MM-DD");
+      }
+
+      await update({ ...company, dueDate: newDate });
+      const data = await list();
+      setRecords(data);
+      toast.success("Data de vencimento atualizada com sucesso!");
+    } catch (e) {
+      toast.error("Erro ao atualizar data de vencimento");
+    }
   };
 
   const handleDelete = async () => {
     setLoading(true);
     try {
       await remove(record.id);
-      await loadPlans();
+      const data = await list();
+      setRecords(data);
+      setShowConfirmDialog(false);
       handleCancel();
       toast.success("Operação realizada com sucesso!");
     } catch (e) {
@@ -560,8 +636,7 @@ export default function CompaniesManager() {
   };
 
   const handleCancel = () => {
-    setRecord((prev) => ({
-      ...prev,
+    setRecord({
       name: "",
       email: "",
       phone: "",
@@ -570,58 +645,88 @@ export default function CompaniesManager() {
       campaignsEnabled: false,
       dueDate: "",
       recurrence: "",
-    }));
+    });
   };
 
   const handleSelect = (data) => {
     let campaignsEnabled = false;
 
-    const setting = data.settings.find(
-      (s) => s.key.indexOf("campaignsEnabled") > -1
-    );
-    if (setting) {
-      campaignsEnabled =
-        setting.value === "true" || setting.value === "enabled";
+    if (data.settings && Array.isArray(data.settings)) {
+      const setting = data.settings.find(
+        (s) => s.key.indexOf("campaignsEnabled") > -1
+      );
+      if (setting) {
+        campaignsEnabled = setting.value === "true" || setting.value === "enabled";
+      }
     }
 
-    setRecord((prev) => ({
-      ...prev,
+    setRecord({
       id: data.id,
       name: data.name || "",
       phone: data.phone || "",
       email: data.email || "",
       planId: data.planId || "",
-      status: data.status === false ? false : true,
+      status: data.status !== false,
       campaignsEnabled,
       dueDate: data.dueDate || "",
       recurrence: data.recurrence || "",
-    }));
+    });
   };
 
   return (
-    <Paper className={classes.mainPaper} elevation={0}>
-      <Grid spacing={2} container>
-        <Grid xs={12} item>
-          <CompanyForm
-            initialValue={record}
-            onDelete={handleOpenDeleteDialog}
-            onSubmit={handleSubmit}
-            onCancel={handleCancel}
-            loading={loading}
-          />
-        </Grid>
-        <Grid xs={12} item>
-          <CompaniesManagerGrid records={records} onSelect={handleSelect} />
-        </Grid>
-      </Grid>
-      <ConfirmationModal
-        title="Exclusão de Registro"
-        open={showConfirmDialog}
-        onClose={() => setShowConfirmDialog(false)}
-        onConfirm={() => handleDelete()}
-      >
-        Deseja realmente excluir esse registro?
-      </ConfirmationModal>
-    </Paper>
+    <>
+      <CompanyForm
+        onSubmit={handleSubmit}
+        onDelete={handleOpenDeleteDialog}
+        onCancel={handleCancel}
+        initialValue={record}
+        loading={loading}
+      />
+
+      <CompaniesManagerGrid
+        records={records}
+        onSelect={handleSelect}
+        onIncrementDueDate={handleIncrementDueDate}
+      />
+
+      {showConfirmDialog && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <Card className="w-full max-w-md mx-4" style={{ borderRadius: '12px' }}>
+            <CardHeader>
+              <CardTitle className="text-lg" style={{ color: '#1E1E1E' }}>
+                Confirmar Exclusão
+              </CardTitle>
+              <CardDescription style={{ color: '#5E5E5E' }}>
+                Deseja realmente excluir a empresa "{record.name}"? Esta ação não pode ser desfeita.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="flex gap-3 justify-end">
+              <Button
+                onClick={() => setShowConfirmDialog(false)}
+                variant="outline"
+                style={{
+                  borderColor: '#DDDDDD',
+                  color: '#5E5E5E',
+                  borderRadius: '100px'
+                }}
+              >
+                Cancelar
+              </Button>
+              <Button
+                onClick={handleDelete}
+                className="px-4 py-2"
+                style={{
+                  backgroundColor: '#F96060',
+                  color: '#FFFFFF',
+                  borderRadius: '100px'
+                }}
+              >
+                Excluir
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+    </>
   );
 }

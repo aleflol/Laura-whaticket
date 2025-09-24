@@ -1,85 +1,16 @@
 import React, { useEffect, useState } from "react";
+import { toast } from 'react-toastify';
 
-import Grid from "@material-ui/core/Grid";
-import MenuItem from "@material-ui/core/MenuItem";
-import FormControl from "@material-ui/core/FormControl";
-import InputLabel from "@material-ui/core/InputLabel";
-import Select from "@material-ui/core/Select";
-import FormHelperText from "@material-ui/core/FormHelperText";
-import TextField from "@material-ui/core/TextField";
-import Title from "../Title";
-import Paper from "@material-ui/core/Paper";
-import Typography from "@material-ui/core/Typography";
+// Shadcn/UI Components
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
+import { Input } from "../ui/input";
+import { Label } from "../ui/label";
+
 import useSettings from "../../hooks/useSettings";
-import { ToastContainer, toast } from 'react-toastify';
-import { makeStyles } from "@material-ui/core/styles";
-import { grey, blue } from "@material-ui/core/colors";
-import { Tabs, Tab } from "@material-ui/core";
-
-//import 'react-toastify/dist/ReactToastify.css';
- 
-const useStyles = makeStyles((theme) => ({
-  container: {
-    paddingTop: theme.spacing(4),
-    paddingBottom: theme.spacing(4),
-  },
-  fixedHeightPaper: {
-    padding: theme.spacing(2),
-    display: "flex",
-    overflow: "auto",
-    flexDirection: "column",
-    height: 240,
-  },
-  tab: {
-    background: "#f2f5f3",
-    borderRadius: 4,
-    width: "100%",
-    "& .MuiTab-wrapper": {
-      color: "#128c7e"
-    },
-    "& .MuiTabs-flexContainer": {
-      justifyContent: "center"
-    }
-
-
-  },
-  paper: {
-    padding: theme.spacing(2),
-    display: "flex",
-    alignItems: "center",
-    marginBottom: 12,
-    width: "100%",
-  },
-  cardAvatar: {
-    fontSize: "55px",
-    color: grey[500],
-    backgroundColor: "#ffffff",
-    width: theme.spacing(7),
-    height: theme.spacing(7),
-  },
-  cardTitle: {
-    fontSize: "18px",
-    color: blue[700],
-  },
-  cardSubtitle: {
-    color: grey[600],
-    fontSize: "14px",
-  },
-  alignRight: {
-    textAlign: "right",
-  },
-  fullWidth: {
-    width: "100%",
-  },
-  selectContainer: {
-    width: "100%",
-    textAlign: "left",
-  },
-}));
 
 export default function Options(props) {
   const { settings, scheduleTypeChanged } = props;
-  const classes = useStyles();
   const [userRating, setUserRating] = useState("disabled");
   const [scheduleType, setScheduleType] = useState("disabled");
   const [callType, setCallType] = useState("enabled");
@@ -91,7 +22,6 @@ export default function Options(props) {
   const [loadingCallType, setLoadingCallType] = useState(false);
   const [loadingChatbotType, setLoadingChatbotType] = useState(false);
   const [loadingCheckMsgIsGroup, setCheckMsgIsGroup] = useState(false);
-
 
   const [ipixcType, setIpIxcType] = useState("");
   const [loadingIpIxcType, setLoadingIpIxcType] = useState(false);
@@ -184,7 +114,6 @@ export default function Options(props) {
       key: "scheduleType",
       value,
     });
-    //toast.success("Oraçãpeo atualizada com sucesso.");
     toast.success('Operação atualizada com sucesso.', {
       position: "top-right",
       autoClose: 2000,
@@ -231,9 +160,6 @@ export default function Options(props) {
     });
     toast.success("Operação atualizada com sucesso.");
     setCheckMsgIsGroup(false);
-    /*     if (typeof scheduleTypeChanged === "function") {
-          scheduleTypeChanged(value);
-        } */
   }
 
   async function handleChangeIPIxc(value) {
@@ -301,290 +227,276 @@ export default function Options(props) {
     toast.success("Operação atualizada com sucesso.");
     setLoadingAsaasType(false);
   }
+
   return (
-    <>
-      <Grid spacing={3} container>
-        {/* <Grid xs={12} item>
-                    <Title>Configurações Gerais</Title>
-                </Grid> */}
-        <Grid xs={12} sm={6} md={4} item>
-          <FormControl className={classes.selectContainer}>
-            <InputLabel id="ratings-label">Avaliações</InputLabel>
-            <Select
-              labelId="ratings-label"
-              value={userRating}
-              onChange={async (e) => {
-                handleChangeUserRating(e.target.value);
-              }}
-            >
-              <MenuItem value={"disabled"}>Desabilitadas</MenuItem>
-              <MenuItem value={"enabled"}>Habilitadas</MenuItem>
-            </Select>
-            <FormHelperText>
-              {loadingUserRating && "Atualizando..."}
-            </FormHelperText>
-          </FormControl>
-        </Grid>
-        <Grid xs={12} sm={6} md={4} item>
-          <FormControl className={classes.selectContainer}>
-            <InputLabel id="schedule-type-label">
-              Gerenciamento de Expediente
-            </InputLabel>
-            <Select
-              labelId="schedule-type-label"
-              value={scheduleType}
-              onChange={async (e) => {
-                handleScheduleType(e.target.value);
-              }}
-            >
-              <MenuItem value={"disabled"}>Desabilitado</MenuItem>
-              <MenuItem value={"queue"}>Gerenciamento Por Fila</MenuItem>
-              <MenuItem value={"company"}>Gerenciamento Por Empresa</MenuItem>
-            </Select>
-            <FormHelperText>
-              {loadingScheduleType && "Atualizando..."}
-            </FormHelperText>
-          </FormControl>
-        </Grid>
-        <Grid xs={12} sm={6} md={4} item>
-          <FormControl className={classes.selectContainer}>
-            <InputLabel id="group-type-label">
-              Ignorar Mensagens de Grupos
-            </InputLabel>
-            <Select
-              labelId="group-type-label"
-              value={CheckMsgIsGroup}
-              onChange={async (e) => {
-                handleGroupType(e.target.value);
-              }}
-            >
-              <MenuItem value={"disabled"}>Desativado</MenuItem>
-              <MenuItem value={"enabled"}>Ativado</MenuItem>
-            </Select>
-            <FormHelperText>
-              {loadingScheduleType && "Atualizando..."}
-            </FormHelperText>
-          </FormControl>
-        </Grid>
-        <Grid xs={12} sm={6} md={4} item>
-          <FormControl className={classes.selectContainer}>
-            <InputLabel id="call-type-label">
-              Aceitar Chamada
-            </InputLabel>
-            <Select
-              labelId="call-type-label"
-              value={callType}
-              onChange={async (e) => {
-                handleCallType(e.target.value);
-              }}
-            >
-              <MenuItem value={"disabled"}>Não Aceitar</MenuItem>
-              <MenuItem value={"enabled"}>Aceitar</MenuItem>
-            </Select>
-            <FormHelperText>
-              {loadingCallType && "Atualizando..."}
-            </FormHelperText>
-          </FormControl>
-        </Grid>
-        <Grid xs={12} sm={6} md={4} item>
-          <FormControl className={classes.selectContainer}>
-            <InputLabel id="chatbot-type-label">
-              Tipo Chatbot
-            </InputLabel>
-            <Select
-              labelId="chatbot-type-label"
-              value={chatbotType}
-              onChange={async (e) => {
-                handleChatbotType(e.target.value);
-              }}
-            >
-              <MenuItem value={"text"}>Texto</MenuItem>
-              <MenuItem value={"button"}>Botão</MenuItem>
-              <MenuItem value={"list"}>Lista</MenuItem>
-            </Select>
-            <FormHelperText>
-              {loadingChatbotType && "Atualizando..."}
-            </FormHelperText>
-          </FormControl>
-        </Grid>
-      </Grid>
-      <Grid spacing={3} container>
-        <Tabs
-          indicatorColor="primary"
-          textColor="primary"
-          scrollButtons="on"
-          variant="scrollable"
-          className={classes.tab}
-          style={{
-            marginBottom: 20,
-            marginTop: 20
-          }}
+    <div className="space-y-6">
+      {/* Configurações Gerais */}
+      <Card 
+        className="bg-white shadow-sm" 
+        style={{ border: '1px solid #DDDDDD', borderRadius: '12px' }}
+      >
+        <CardHeader 
+          className="pb-4"
+          style={{ backgroundColor: '#F9F9F9', borderColor: '#DDDDDD' }}
         >
-          <Tab
+          <CardTitle 
+            className="text-lg font-semibold" 
+            style={{ color: '#1E1E1E' }}
+          >
+            Configurações Gerais
+          </CardTitle>
+          <CardDescription 
+            className="text-sm" 
+            style={{ color: '#5E5E5E' }}
+          >
+            Configure as opções básicas do sistema
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="p-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {/* Avaliações */}
+            <div className="space-y-2">
+              <Label htmlFor="userRating">Avaliações</Label>
+              <Select value={userRating} onValueChange={handleChangeUserRating}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Selecione uma opção" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="disabled">Desabilitadas</SelectItem>
+                  <SelectItem value="enabled">Habilitadas</SelectItem>
+                </SelectContent>
+              </Select>
+              {loadingUserRating && (
+                <p className="text-xs" style={{ color: '#5E5E5E' }}>
+                  Atualizando...
+                </p>
+              )}
+            </div>
 
-            label="INTEGRAÇÕES" />
+            {/* Gerenciamento de Expediente */}
+            <div className="space-y-2">
+              <Label htmlFor="scheduleType">Gerenciamento de Expediente</Label>
+              <Select value={scheduleType} onValueChange={handleScheduleType}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Selecione uma opção" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="disabled">Desabilitado</SelectItem>
+                  <SelectItem value="queue">Gerenciamento Por Fila</SelectItem>
+                  <SelectItem value="company">Gerenciamento Por Empresa</SelectItem>
+                </SelectContent>
+              </Select>
+              {loadingScheduleType && (
+                <p className="text-xs" style={{ color: '#5E5E5E' }}>
+                  Atualizando...
+                </p>
+              )}
+            </div>
 
-        </Tabs>
+            {/* Ignorar Mensagens de Grupos */}
+            <div className="space-y-2">
+              <Label htmlFor="CheckMsgIsGroup">Ignorar Mensagens de Grupos</Label>
+              <Select value={CheckMsgIsGroup} onValueChange={handleGroupType}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Selecione uma opção" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="disabled">Desativado</SelectItem>
+                  <SelectItem value="enabled">Ativado</SelectItem>
+                </SelectContent>
+              </Select>
+              {loadingCheckMsgIsGroup && (
+                <p className="text-xs" style={{ color: '#5E5E5E' }}>
+                  Atualizando...
+                </p>
+              )}
+            </div>
 
-      </Grid>
-      {/*-----------------IXC-----------------*/}
-      <Grid spacing={3} container
-        style={{ marginBottom: 10 }}>
-        <Tabs
-          indicatorColor="primary"
-          textColor="primary"
-          scrollButtons="on"
-          variant="scrollable"
-          className={classes.tab}
+            {/* Aceitar Chamada */}
+            <div className="space-y-2">
+              <Label htmlFor="callType">Aceitar Chamada</Label>
+              <Select value={callType} onValueChange={handleCallType}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Selecione uma opção" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="disabled">Não Aceitar</SelectItem>
+                  <SelectItem value="enabled">Aceitar</SelectItem>
+                </SelectContent>
+              </Select>
+              {loadingCallType && (
+                <p className="text-xs" style={{ color: '#5E5E5E' }}>
+                  Atualizando...
+                </p>
+              )}
+            </div>
+
+            {/* Tipo Chatbot */}
+            <div className="space-y-2">
+              <Label htmlFor="chatbotType">Tipo Chatbot</Label>
+              <Select value={chatbotType} onValueChange={handleChatbotType}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Selecione uma opção" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="text">Texto</SelectItem>
+                  <SelectItem value="button">Botão</SelectItem>
+                  <SelectItem value="list">Lista</SelectItem>
+                </SelectContent>
+              </Select>
+              {loadingChatbotType && (
+                <p className="text-xs" style={{ color: '#5E5E5E' }}>
+                  Atualizando...
+                </p>
+              )}
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Integrações */}
+      <Card 
+        className="bg-white shadow-sm" 
+        style={{ border: '1px solid #DDDDDD', borderRadius: '12px' }}
+      >
+        <CardHeader 
+          className="pb-4"
+          style={{ backgroundColor: '#F9F9F9', borderColor: '#DDDDDD' }}
         >
-          <Tab
+          <CardTitle 
+            className="text-lg font-semibold" 
+            style={{ color: '#1E1E1E' }}
+          >
+            Integrações
+          </CardTitle>
+          <CardDescription 
+            className="text-sm" 
+            style={{ color: '#5E5E5E' }}
+          >
+            Configure as integrações com sistemas externos
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="p-6 space-y-8">
+          {/* IXC */}
+          <div className="space-y-4">
+            <h3 
+              className="text-base font-medium border-b pb-2" 
+              style={{ color: '#00142a', borderColor: '#DDDDDD' }}
+            >
+              IXC
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="space-y-2">
+                <Label htmlFor="ipixc">IP do IXC</Label>
+                <Input
+                  id="ipixc"
+                  value={ipixcType}
+                  onChange={(e) => handleChangeIPIxc(e.target.value)}
+                  placeholder="Digite o IP do IXC"
+                />
+                {loadingIpIxcType && (
+                  <p className="text-xs" style={{ color: '#5E5E5E' }}>
+                    Atualizando...
+                  </p>
+                )}
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="tokenixc">Token do IXC</Label>
+                <Input
+                  id="tokenixc"
+                  value={tokenixcType}
+                  onChange={(e) => handleChangeTokenIxc(e.target.value)}
+                  placeholder="Digite o token do IXC"
+                />
+                {loadingTokenIxcType && (
+                  <p className="text-xs" style={{ color: '#5E5E5E' }}>
+                    Atualizando...
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
 
-            label="IXC" />
+          {/* MK-AUTH */}
+          <div className="space-y-4">
+            <h3 
+              className="text-base font-medium border-b pb-2" 
+              style={{ color: '#00142a', borderColor: '#DDDDDD' }}
+            >
+              MK-AUTH
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className="space-y-2">
+                <Label htmlFor="ipmkauth">IP Mk-Auth</Label>
+                <Input
+                  id="ipmkauth"
+                  value={ipmkauthType}
+                  onChange={(e) => handleChangeIpMkauth(e.target.value)}
+                  placeholder="Digite o IP Mk-Auth"
+                />
+                {loadingIpMkauthType && (
+                  <p className="text-xs" style={{ color: '#5E5E5E' }}>
+                    Atualizando...
+                  </p>
+                )}
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="clientidmkauth">Client Id</Label>
+                <Input
+                  id="clientidmkauth"
+                  value={clientidmkauthType}
+                  onChange={(e) => handleChangeClientIdMkauth(e.target.value)}
+                  placeholder="Digite o Client Id"
+                />
+                {loadingClientIdMkauthType && (
+                  <p className="text-xs" style={{ color: '#5E5E5E' }}>
+                    Atualizando...
+                  </p>
+                )}
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="clientsecretmkauth">Client Secret</Label>
+                <Input
+                  id="clientsecretmkauth"
+                  value={clientsecretmkauthType}
+                  onChange={(e) => handleChangeClientSecrectMkauth(e.target.value)}
+                  placeholder="Digite o Client Secret"
+                />
+                {loadingClientSecrectMkauthType && (
+                  <p className="text-xs" style={{ color: '#5E5E5E' }}>
+                    Atualizando...
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
 
-        </Tabs>
-        <Grid xs={12} sm={6} md={6} item>
-          <FormControl className={classes.selectContainer}>
-            <TextField
-              id="ipixc"
-              name="ipixc"
-              margin="dense"
-              label="IP do IXC"
-              variant="outlined"
-              value={ipixcType}
-              onChange={async (e) => {
-                handleChangeIPIxc(e.target.value);
-              }}
+          {/* ASAAS */}
+          <div className="space-y-4">
+            <h3 
+              className="text-base font-medium border-b pb-2" 
+              style={{ color: '#00142a', borderColor: '#DDDDDD' }}
             >
-            </TextField>
-            <FormHelperText>
-              {loadingIpIxcType && "Atualizando..."}
-            </FormHelperText>
-          </FormControl>
-        </Grid>
-        <Grid xs={12} sm={6} md={6} item>
-          <FormControl className={classes.selectContainer}>
-            <TextField
-              id="tokenixc"
-              name="tokenixc"
-              margin="dense"
-              label="Token do IXC"
-              variant="outlined"
-              value={tokenixcType}
-              onChange={async (e) => {
-                handleChangeTokenIxc(e.target.value);
-              }}
-            >
-            </TextField>
-            <FormHelperText>
-              {loadingTokenIxcType && "Atualizando..."}
-            </FormHelperText>
-          </FormControl>
-        </Grid>
-      </Grid>
-      {/*-----------------MK-AUTH-----------------*/}
-      <Grid spacing={3} container
-        style={{ marginBottom: 10 }}>
-        <Tabs
-          indicatorColor="primary"
-          textColor="primary"
-          scrollButtons="on"
-          variant="scrollable"
-          className={classes.tab}
-        >
-          <Tab label="MK-AUTH" />
-
-        </Tabs>
-        <Grid xs={12} sm={12} md={4} item>
-          <FormControl className={classes.selectContainer}>
-            <TextField
-              id="ipmkauth"
-              name="ipmkauth"
-              margin="dense"
-              label="Ip Mk-Auth"
-              variant="outlined"
-              value={ipmkauthType}
-              onChange={async (e) => {
-                handleChangeIpMkauth(e.target.value);
-              }}
-            >
-            </TextField>
-            <FormHelperText>
-              {loadingIpMkauthType && "Atualizando..."}
-            </FormHelperText>
-          </FormControl>
-        </Grid>
-        <Grid xs={12} sm={12} md={4} item>
-          <FormControl className={classes.selectContainer}>
-            <TextField
-              id="clientidmkauth"
-              name="clientidmkauth"
-              margin="dense"
-              label="Client Id"
-              variant="outlined"
-              value={clientidmkauthType}
-              onChange={async (e) => {
-                handleChangeClientIdMkauth(e.target.value);
-              }}
-            >
-            </TextField>
-            <FormHelperText>
-              {loadingClientIdMkauthType && "Atualizando..."}
-            </FormHelperText>
-          </FormControl>
-        </Grid>
-        <Grid xs={12} sm={12} md={4} item>
-          <FormControl className={classes.selectContainer}>
-            <TextField
-              id="clientsecretmkauth"
-              name="clientsecretmkauth"
-              margin="dense"
-              label="Client Secret"
-              variant="outlined"
-              value={clientsecretmkauthType}
-              onChange={async (e) => {
-                handleChangeClientSecrectMkauth(e.target.value);
-              }}
-            >
-            </TextField>
-            <FormHelperText>
-              {loadingClientSecrectMkauthType && "Atualizando..."}
-            </FormHelperText>
-          </FormControl>
-        </Grid>
-      </Grid>
-      {/*-----------------ASAAS-----------------*/}
-      <Grid spacing={3} container
-        style={{ marginBottom: 10 }}>
-        <Tabs
-          indicatorColor="primary"
-          textColor="primary"
-          scrollButtons="on"
-          variant="scrollable"
-          className={classes.tab}
-        >
-          <Tab label="ASAAS" />
-
-        </Tabs>
-        <Grid xs={12} sm={12} md={12} item>
-          <FormControl className={classes.selectContainer}>
-            <TextField
-              id="asaas"
-              name="asaas"
-              margin="dense"
-              label="Token Asaas"
-              variant="outlined"
-              value={asaasType}
-              onChange={async (e) => {
-                handleChangeAsaas(e.target.value);
-              }}
-            >
-            </TextField>
-            <FormHelperText>
-              {loadingAsaasType && "Atualizando..."}
-            </FormHelperText>
-          </FormControl>
-        </Grid>
-      </Grid>
-    </>
+              ASAAS
+            </h3>
+            <div className="space-y-2">
+              <Label htmlFor="asaas">Token Asaas</Label>
+              <Input
+                id="asaas"
+                value={asaasType}
+                onChange={(e) => handleChangeAsaas(e.target.value)}
+                placeholder="Digite o token Asaas"
+                className="max-w-md"
+              />
+              {loadingAsaasType && (
+                <p className="text-xs" style={{ color: '#5E5E5E' }}>
+                  Atualizando...
+                </p>
+              )}
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
   );
 }

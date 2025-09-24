@@ -10,7 +10,7 @@ import List from "@material-ui/core/List";
 import ListItem from "@material-ui/core/ListItem";
 import ListItemText from "@material-ui/core/ListItemText";
 import { makeStyles } from "@material-ui/core/styles";
-import ChatIcon from "@material-ui/icons/Chat";
+import Icon from "../Icon";
 
 import TicketListItemCustom from "../TicketListItemCustom";
 import { i18n } from "../../translate/i18n";
@@ -207,9 +207,9 @@ const NotificationsPopOver = () => {
         ref={anchorEl}
         aria-label="Mostrar Notificações"
         variant="contained"
-
+        style={{ color: "#b48032" }}
       >
-        <ChatIcon />
+        <Icon name="bell-01" size={24} />
       </IconButton>
       <Popover
         disableScrollLock

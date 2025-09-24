@@ -5,12 +5,11 @@ import api from "../../services/api";
 import toastError from "../../errors/toastError";
 
 import {
-  Box,
-  Button,
   Dialog,
-  DialogActions,
-  makeStyles,
-} from "@material-ui/core";
+  DialogContent,
+  DialogFooter,
+} from "../ui/dialog";
+import { Button } from "../ui/button";
 import { useHistory } from "react-router-dom";
 import { AuthContext } from "../../context/Auth/AuthContext";
 import MessagesList from "../MessagesList";
@@ -19,46 +18,8 @@ import TicketHeader from "../TicketHeader";
 import TicketInfo from "../TicketInfo";
 import { socketConnection } from "../../services/socket";
 
-const drawerWidth = 320;
-
-const useStyles = makeStyles((theme) => ({
-  root: {
-    display: "flex",
-    height: "100%",
-    position: "relative",
-    overflow: "hidden",
-  },
-
-  mainWrapper: {
-    flex: 1,
-    height: "100%",
-    display: "flex",
-    flexDirection: "column",
-    overflow: "hidden",
-    borderTopLeftRadius: 0,
-    borderBottomLeftRadius: 0,
-    borderLeft: "0",
-    marginRight: -drawerWidth,
-    transition: theme.transitions.create("margin", {
-      easing: theme.transitions.easing.sharp,
-      duration: theme.transitions.duration.leavingScreen,
-    }),
-  },
-
-  mainWrapperShift: {
-    borderTopRightRadius: 0,
-    borderBottomRightRadius: 0,
-    transition: theme.transitions.create("margin", {
-      easing: theme.transitions.easing.easeOut,
-      duration: theme.transitions.duration.enteringScreen,
-    }),
-    marginRight: 0,
-  },
-}));
-
 export default function TicketMessagesDialog({ open, handleClose, ticketId }) {
   const history = useHistory();
-  const classes = useStyles();
 
   const { user } = useContext(AuthContext);
 
@@ -159,25 +120,31 @@ export default function TicketMessagesDialog({ open, handleClose, ticketId }) {
 
   const renderMessagesList = () => {
     return (
-      <Box className={classes.root}>
+      <div className="flex h-full relative overflow-hidden">
         <MessagesList
           ticket={ticket}
           ticketId={ticket.id}
           isGroup={ticket.isGroup}
-        ></MessagesList>
-      </Box>
+        />
+      </div>
     );
   };
 
   return (
-    <Dialog maxWidth="md" onClose={handleClose} open={open}>
-      <TicketHeader loading={loading}>{renderTicketInfo()}</TicketHeader>
-      <ReplyMessageProvider>{renderMessagesList()}</ReplyMessageProvider>
-      <DialogActions>
-        <Button onClick={handleClose} color="primary">
+    <Dialog open={open} onClose={handleClose}>
+      <DialogContent className="max-w-4xl max-h-[80vh] p-0">
+        <TicketHeader loading={loading}>{renderTicketInfo()}</TicketHeader>
+        <ReplyMessageProvider>{renderMessagesList()}</ReplyMessageProvider>
+      </DialogContent>
+      <DialogFooter>
+        <Button 
+          onClick={handleClose} 
+          variant="outline"
+          className="rounded-[100px] border-[#00142a] text-[#00142a] hover:bg-[#00142a] hover:text-white transition-colors"
+        >
           Fechar
         </Button>
-      </DialogActions>
+      </DialogFooter>
     </Dialog>
   );
 }

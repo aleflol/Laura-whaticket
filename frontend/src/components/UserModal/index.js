@@ -1,22 +1,15 @@
 import React, { useState, useEffect, useContext } from "react";
+import { User, UserPlus, X } from "lucide-react";
 
 import * as Yup from "yup";
 import { Formik, Form, Field } from "formik";
 import { toast } from "react-toastify";
 
-import { makeStyles } from "@material-ui/core/styles";
-import { green } from "@material-ui/core/colors";
-import Button from "@material-ui/core/Button";
-import TextField from "@material-ui/core/TextField";
-import Dialog from "@material-ui/core/Dialog";
-import DialogActions from "@material-ui/core/DialogActions";
-import DialogContent from "@material-ui/core/DialogContent";
-import DialogTitle from "@material-ui/core/DialogTitle";
-import CircularProgress from "@material-ui/core/CircularProgress";
-import Select from "@material-ui/core/Select";
-import InputLabel from "@material-ui/core/InputLabel";
-import MenuItem from "@material-ui/core/MenuItem";
-import FormControl from "@material-ui/core/FormControl";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
+import { Input } from "../ui/input";
+import { Label } from "../ui/label";
+import { Button } from "../ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
 
 import { i18n } from "../../translate/i18n";
 
@@ -25,36 +18,6 @@ import toastError from "../../errors/toastError";
 import QueueSelect from "../QueueSelect";
 import { AuthContext } from "../../context/Auth/AuthContext";
 import { Can } from "../Can";
-
-const useStyles = makeStyles(theme => ({
-	root: {
-		display: "flex",
-		flexWrap: "wrap",
-	},
-	multFieldLine: {
-		display: "flex",
-		"& > *:not(:last-child)": {
-			marginRight: theme.spacing(1),
-		},
-	},
-
-	btnWrapper: {
-		position: "relative",
-	},
-
-	buttonProgress: {
-		color: green[500],
-		position: "absolute",
-		top: "50%",
-		left: "50%",
-		marginTop: -12,
-		marginLeft: -12,
-	},
-	formControl: {
-		margin: theme.spacing(1),
-		minWidth: 120,
-	},
-}));
 
 const UserSchema = Yup.object().shape({
 	name: Yup.string()
@@ -66,8 +29,6 @@ const UserSchema = Yup.object().shape({
 });
 
 const UserModal = ({ open, onClose, userId }) => {
-	const classes = useStyles();
-
 	const initialState = {
 		name: "",
 		email: "",
@@ -118,20 +79,61 @@ const UserModal = ({ open, onClose, userId }) => {
 		handleClose();
 	};
 
+	if (!open) return null;
+
 	return (
-		<div className={classes.root}>
-			<Dialog
-				open={open}
-				onClose={handleClose}
-				maxWidth="xs"
-				fullWidth
-				scroll="paper"
+		<div className="fixed inset-0 z-50 flex items-center justify-center">
+			{/* Overlay */}
+			<div 
+				className="fixed inset-0 bg-black/50 backdrop-blur-sm"
+				onClick={handleClose}
+				style={{ backgroundColor: 'rgba(0, 0, 0, 0.5)' }}
+			/>
+			
+			{/* Modal */}
+			<Card 
+				className="relative w-full max-w-lg mx-4 bg-white shadow-2xl max-h-[90vh] overflow-y-auto"
+				style={{ 
+					border: '1px solid #DDDDDD', 
+					borderRadius: '12px',
+					boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)'
+				}}
 			>
-				<DialogTitle id="form-dialog-title">
-					{userId
-						? `${i18n.t("userModal.title.edit")}`
-						: `${i18n.t("userModal.title.add")}`}
-				</DialogTitle>
+				<CardHeader className="pb-4" style={{ backgroundColor: '#F9F9F9', borderColor: '#DDDDDD' }}>
+					<div className="flex items-center justify-between">
+						<div className="flex items-center gap-3">
+							<div 
+								className="flex items-center justify-center w-12 h-12 rounded-full" 
+								style={{ backgroundColor: '#E6F2FF' }}
+							>
+								{userId ? (
+									<User className="h-6 w-6" style={{ color: '#00142a' }} />
+								) : (
+									<UserPlus className="h-6 w-6" style={{ color: '#00142a' }} />
+								)}
+							</div>
+							<div>
+								<CardTitle className="text-lg font-bold" style={{ color: '#00142a' }}>
+									{userId
+										? `${i18n.t("userModal.title.edit")}`
+										: `${i18n.t("userModal.title.add")}`}
+								</CardTitle>
+								<CardDescription className="text-sm" style={{ color: '#5E5E5E' }}>
+									{userId ? 'Edite as informações do usuário' : 'Adicione um novo usuário ao sistema'}
+								</CardDescription>
+							</div>
+						</div>
+						<Button
+							variant="ghost"
+							size="sm"
+							onClick={handleClose}
+							className="h-8 w-8 p-0 hover:bg-gray-100"
+						>
+							<X className="h-5 w-5" />
+						</Button>
+					</div>
+				</CardHeader>
+				
 				<Formik
 					initialValues={user}
 					enableReinitialize={true}
@@ -143,116 +145,175 @@ const UserModal = ({ open, onClose, userId }) => {
 						}, 400);
 					}}
 				>
-					{({ touched, errors, isSubmitting }) => (
+					{({ touched, errors, isSubmitting, values, setFieldValue }) => (
 						<Form>
-							<DialogContent dividers>
-								<div className={classes.multFieldLine}>
-									<Field
-										as={TextField}
-										label={i18n.t("userModal.form.name")}
-										autoFocus
-										name="name"
-										error={touched.name && Boolean(errors.name)}
-										helperText={touched.name && errors.name}
-										variant="outlined"
-										margin="dense"
-										fullWidth
-									/>
-									<Field
-										as={TextField}
-										label={i18n.t("userModal.form.password")}
-										type="password"
-										name="password"
-										error={touched.password && Boolean(errors.password)}
-										helperText={touched.password && errors.password}
-										variant="outlined"
-										margin="dense"
-										fullWidth
-									/>
-								</div>
-								<div className={classes.multFieldLine}>
-									<Field
-										as={TextField}
-										label={i18n.t("userModal.form.email")}
-										name="email"
-										error={touched.email && Boolean(errors.email)}
-										helperText={touched.email && errors.email}
-										variant="outlined"
-										margin="dense"
-										fullWidth
-									/>
-									<FormControl
-										variant="outlined"
-										className={classes.formControl}
-										margin="dense"
-									>
-										<Can
-											role={loggedInUser.profile}
-											perform="user-modal:editProfile"
-											yes={() => (
-												<>
-													<InputLabel id="profile-selection-input-label">
-														{i18n.t("userModal.form.profile")}
-													</InputLabel>
-
-													<Field
-														as={Select}
-														label={i18n.t("userModal.form.profile")}
-														name="profile"
-														labelId="profile-selection-label"
-														id="profile-selection"
-														required
-													>
-														<MenuItem value="admin">Admin</MenuItem>
-														<MenuItem value="user">User</MenuItem>
-													</Field>
-												</>
+							<CardContent className="p-6 space-y-6">
+								{/* Nome e Senha */}
+								<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+									<div className="flex flex-col space-y-2">
+										<Label htmlFor="name" className="text-sm font-medium" style={{ color: '#1E1E1E' }}>
+											{i18n.t("userModal.form.name")}
+										</Label>
+										<Field name="name">
+											{({ field }) => (
+												<Input 
+													{...field} 
+													placeholder="Digite o nome completo"
+													className="h-10"
+													style={{ 
+														borderColor: touched.name && errors.name ? '#DC2626' : '#DDDDDD',
+														fontSize: '16px'
+													}}
+													autoFocus
+												/>
 											)}
-										/>
-									</FormControl>
+										</Field>
+										{touched.name && errors.name && (
+											<p className="text-xs text-red-600">{errors.name}</p>
+										)}
+									</div>
+
+									<div className="flex flex-col space-y-2">
+										<Label htmlFor="password" className="text-sm font-medium" style={{ color: '#1E1E1E' }}>
+											{i18n.t("userModal.form.password")}
+										</Label>
+										<Field name="password">
+											{({ field }) => (
+												<Input 
+													{...field} 
+													type="password"
+													placeholder="Digite a senha"
+													className="h-10"
+													style={{ 
+														borderColor: touched.password && errors.password ? '#DC2626' : '#DDDDDD',
+														fontSize: '16px'
+													}}
+												/>
+											)}
+										</Field>
+										{touched.password && errors.password && (
+											<p className="text-xs text-red-600">{errors.password}</p>
+										)}
+									</div>
 								</div>
+
+								{/* Email e Perfil */}
+								<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+									<div className="flex flex-col space-y-2">
+										<Label htmlFor="email" className="text-sm font-medium" style={{ color: '#1E1E1E' }}>
+											{i18n.t("userModal.form.email")}
+										</Label>
+										<Field name="email">
+											{({ field }) => (
+												<Input 
+													{...field} 
+													type="email"
+													placeholder="usuario@exemplo.com"
+													className="h-10"
+													style={{ 
+														borderColor: touched.email && errors.email ? '#DC2626' : '#DDDDDD',
+														fontSize: '16px'
+													}}
+												/>
+											)}
+										</Field>
+										{touched.email && errors.email && (
+											<p className="text-xs text-red-600">{errors.email}</p>
+										)}
+									</div>
+
+									<Can
+										role={loggedInUser.profile}
+										perform="user-modal:editProfile"
+										yes={() => (
+											<div className="flex flex-col space-y-2">
+												<Label htmlFor="profile" className="text-sm font-medium" style={{ color: '#1E1E1E' }}>
+													{i18n.t("userModal.form.profile")}
+												</Label>
+												<Select 
+													value={values.profile} 
+													onValueChange={(value) => setFieldValue('profile', value)}
+												>
+													<SelectTrigger 
+														className="h-10"
+														style={{ borderColor: '#DDDDDD', fontSize: '16px' }}
+													>
+														<SelectValue placeholder="Selecione o perfil" />
+													</SelectTrigger>
+													<SelectContent>
+														<SelectItem value="admin">Admin</SelectItem>
+														<SelectItem value="user">User</SelectItem>
+													</SelectContent>
+												</Select>
+											</div>
+										)}
+									/>
+								</div>
+
+								{/* Filas */}
 								<Can
 									role={loggedInUser.profile}
 									perform="user-modal:editQueues"
 									yes={() => (
-										<QueueSelect
-											selectedQueueIds={selectedQueueIds}
-											onChange={values => setSelectedQueueIds(values)}
-										/>
+										<div className="flex flex-col space-y-2">
+											<Label className="text-sm font-medium" style={{ color: '#1E1E1E' }}>
+												Filas de Atendimento
+											</Label>
+											<QueueSelect
+												selectedQueueIds={selectedQueueIds}
+												onChange={values => setSelectedQueueIds(values)}
+											/>
+										</div>
 									)}
 								/>
-							</DialogContent>
-							<DialogActions>
+							</CardContent>
+
+							{/* Actions */}
+							<div className="flex gap-3 justify-end p-6 pt-0">
 								<Button
+									type="button"
+									variant="outline"
 									onClick={handleClose}
-									color="secondary"
 									disabled={isSubmitting}
-									variant="outlined"
+									className="px-6 py-2 h-10"
+									style={{
+										borderColor: '#DDDDDD',
+										color: '#5E5E5E',
+										borderRadius: '100px',
+										fontSize: '14px',
+										fontWeight: '500'
+									}}
 								>
 									{i18n.t("userModal.buttons.cancel")}
 								</Button>
 								<Button
 									type="submit"
-									color="primary"
 									disabled={isSubmitting}
-									variant="contained"
-									className={classes.btnWrapper}
+									className="px-6 py-2 h-10"
+									style={{
+										backgroundColor: isSubmitting ? '#9A9A9A' : '#00142a',
+										color: '#FFFFFF',
+										borderRadius: '100px',
+										fontSize: '14px',
+										fontWeight: '500'
+									}}
 								>
-									{userId
-										? `${i18n.t("userModal.buttons.okEdit")}`
-										: `${i18n.t("userModal.buttons.okAdd")}`}
-									{isSubmitting && (
-										<CircularProgress
-											size={24}
-											className={classes.buttonProgress}
-										/>
+									{isSubmitting ? (
+										<div className="flex items-center gap-2">
+											<div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+											Salvando...
+										</div>
+									) : (
+										userId
+											? `${i18n.t("userModal.buttons.okEdit")}`
+											: `${i18n.t("userModal.buttons.okAdd")}`
 									)}
 								</Button>
-							</DialogActions>
+							</div>
 						</Form>
 					)}
 				</Formik>
-			</Dialog>
+			</Card>
 		</div>
 	);
 };

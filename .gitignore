@@ -125,3 +125,53 @@ dist
 .yarn/build-state.yml
 .yarn/install-state.gz
 .pnp.*
+
+# === Laura Whaticket Específico ===
+
+# Certificados (mantém a pasta mas ignora os arquivos sensíveis)
+backend/certs/*.p12
+backend/certs/*.pem
+backend/certs/*.key
+backend/certs/*.crt
+!backend/certs/coloque_seus_certificado_aqui
+
+# Uploads e arquivos públicos
+backend/public/uploads/*
+!backend/public/uploads/.gitkeep
+
+# Database files
+*.sqlite
+*.sqlite3
+*.db
+
+# Redis dump
+dump.rdb
+
+# PM2 files
+.pm2/
+ecosystem.config.js
+
+# Docker volumes
+data/
+postgres_data/
+redis_data/
+
+# Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Temporary files
+tmp/
+temp/

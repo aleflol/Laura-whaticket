@@ -7,43 +7,26 @@ import React, {
 } from "react";
 import { toast } from "react-toastify";
 
-import { makeStyles } from "@material-ui/core/styles";
-import Paper from "@material-ui/core/Paper";
-import Button from "@material-ui/core/Button";
-import Table from "@material-ui/core/Table";
-import TableBody from "@material-ui/core/TableBody";
-import TableCell from "@material-ui/core/TableCell";
-import TableHead from "@material-ui/core/TableHead";
-import TableRow from "@material-ui/core/TableRow";
-import IconButton from "@material-ui/core/IconButton";
-import SearchIcon from "@material-ui/icons/Search";
-import TextField from "@material-ui/core/TextField";
-import InputAdornment from "@material-ui/core/InputAdornment";
+// Shadcn/UI Components
+import { Button } from "../../components/ui/button";
+import { Input } from "../../components/ui/input";
+import { Badge } from "../../components/ui/badge";
 
-import DeleteOutlineIcon from "@material-ui/icons/DeleteOutline";
-import EditIcon from "@material-ui/icons/Edit";
+// Lucide React Icons
+import { Search, Edit, Trash2, Plus, Calendar, Clock, User, MessageSquare } from "lucide-react";
 
-import MainContainer from "../../components/MainContainer";
-import MainHeader from "../../components/MainHeader";
-import MainHeaderButtonsWrapper from "../../components/MainHeaderButtonsWrapper";
-import Title from "../../components/Title";
-
-import api from "../../services/api";
-import { i18n } from "../../translate/i18n";
-import TableRowSkeleton from "../../components/TableRowSkeleton";
+// Componentes locais
 import ScheduleModal from "../../components/ScheduleModal";
 import ConfirmationModal from "../../components/ConfirmationModal";
+
+// Context e Services
+import api from "../../services/api";
+import { i18n } from "../../translate/i18n";
 import toastError from "../../errors/toastError";
 import moment from "moment";
 import { capitalize } from "lodash";
 import { socketConnection } from "../../services/socket";
 import { AuthContext } from "../../context/Auth/AuthContext";
-
-// A custom hook that builds on useLocation to parse
-// the query string for you.
-const getUrlParam = (param) => {
-  return new URLSearchParams(window.location.search).get(param);
-};
 
 const reducer = (state, action) => {
   if (action.type === "LOAD_SCHEDULES") {
@@ -89,18 +72,12 @@ const reducer = (state, action) => {
   }
 };
 
-const useStyles = makeStyles((theme) => ({
-  mainPaper: {
-    flex: 1,
-    padding: theme.spacing(1),
-    overflowY: "scroll",
-    ...theme.scrollbarStyles,
-  },
-}));
+// Helper function
+const getUrlParam = (param) => {
+  return new URLSearchParams(window.location.search).get(param);
+};
 
 const Schedules = () => {
-  const classes = useStyles();
-
   const { user } = useContext(AuthContext);
 
   const [loading, setLoading] = useState(false);
@@ -230,7 +207,7 @@ const Schedules = () => {
   };
 
   return (
-    <MainContainer>
+    <div className="h-screen flex flex-col bg-[#F9F9F9]">
       <ConfirmationModal
         title={
           deletingSchedule &&
@@ -251,96 +228,117 @@ const Schedules = () => {
         contactId={contactId}
         cleanContact={cleanContact}
       />
-      <MainHeader>
-        <Title>{i18n.t("schedules.title")}</Title>
-        <MainHeaderButtonsWrapper>
-          <TextField
-            placeholder={i18n.t("contacts.searchPlaceholder")}
-            type="search"
-            value={searchParam}
-            onChange={handleSearch}
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position="start">
-                  <SearchIcon style={{ color: "gray" }} />
-                </InputAdornment>
-              ),
-            }}
-          />
-          <Button
-            variant="contained"
-            color="primary"
-            onClick={handleOpenScheduleModal}
-          >
-            {i18n.t("schedules.buttons.add")}
-          </Button>
-        </MainHeaderButtonsWrapper>
-      </MainHeader>
-      <Paper
-        className={classes.mainPaper}
-        variant="outlined"
-        onScroll={handleScroll}
-      >
-        <Table size="small">
-          <TableHead>
-            <TableRow>
-              <TableCell align="center">
-                {i18n.t("schedules.table.contact")}
-              </TableCell>
-              <TableCell align="center">
-                {i18n.t("schedules.table.body")}
-              </TableCell>
-              <TableCell align="center">
-                {i18n.t("schedules.table.sendAt")}
-              </TableCell>
-              <TableCell align="center">
-                {i18n.t("schedules.table.status")}
-              </TableCell>
-              <TableCell align="center">
-                {i18n.t("schedules.table.actions")}
-              </TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            <>
-              {schedules.map((schedule) => (
-                <TableRow key={schedule.id}>
-                  <TableCell align="center">{schedule.contact.name}</TableCell>
-                  <TableCell align="center" title={schedule.body}>
-                    {truncate(schedule.body, 25)}
-                  </TableCell>
-                  <TableCell align="center">
-                    {moment(schedule.sendAt).format("DD/MM/YYYY HH:mm:ss")}
-                  </TableCell>
-                  <TableCell align="center">
-                    {capitalize(schedule.status)}
-                  </TableCell>
-                  <TableCell align="center">
-                    <IconButton
-                      size="small"
-                      onClick={() => handleEditSchedule(schedule)}
-                    >
-                      <EditIcon />
-                    </IconButton>
+      
+      <div className="flex-1 p-4 overflow-y-auto" onScroll={handleScroll}>
+        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 h-full">
+          <div className="flex justify-between items-center mb-6">
+            <h1 className="text-2xl font-semibold text-[#00142a]">{i18n.t("schedules.title")}</h1>
+            <div className="flex items-center space-x-4">
+              <div className="relative">
+                <Search className="absolute left-3 top-3 h-4 w-4 text-[#5E5E5E]" />
+                <Input
+                  placeholder={i18n.t("contacts.searchPlaceholder")}
+                  value={searchParam}
+                  onChange={handleSearch}
+                  className="pl-10 h-12 border-[#DDDDDD] focus:border-[#00142a] w-64"
+                  style={{ borderRadius: "12px" }}
+                />
+              </div>
+              <Button
+                className="bg-[#00142a] hover:bg-[#001222] text-white h-10"
+                style={{ borderRadius: "100px" }}
+                onClick={handleOpenScheduleModal}
+              >
+                <Plus className="h-4 w-4 mr-2" />
+                {i18n.t("schedules.buttons.add")}
+              </Button>
+            </div>
+          </div>
 
-                    <IconButton
-                      size="small"
-                      onClick={(e) => {
-                        setConfirmModalOpen(true);
-                        setDeletingSchedule(schedule);
-                      }}
-                    >
-                      <DeleteOutlineIcon />
-                    </IconButton>
-                  </TableCell>
-                </TableRow>
-              ))}
-              {loading && <TableRowSkeleton columns={4} />}
-            </>
-          </TableBody>
-        </Table>
-      </Paper>
-    </MainContainer>
+          <div className="border border-[#DDDDDD] rounded-lg overflow-hidden">
+            <div className="grid grid-cols-5 gap-4 p-4 bg-gray-50 border-b border-[#DDDDDD] font-medium text-[#00142a]">
+              <div>{i18n.t("schedules.table.contact")}</div>
+              <div>{i18n.t("schedules.table.body")}</div>
+              <div>{i18n.t("schedules.table.sendAt")}</div>
+              <div>{i18n.t("schedules.table.status")}</div>
+              <div className="text-center">{i18n.t("schedules.table.actions")}</div>
+            </div>
+            
+            {loading ? (
+              <div className="p-8 text-center text-[#5E5E5E]">
+                Carregando agendamentos...
+              </div>
+            ) : (
+              <div className="divide-y divide-[#DDDDDD]">
+                {schedules.map((schedule) => (
+                  <div key={schedule.id} className="grid grid-cols-5 gap-4 p-4 hover:bg-gray-50 transition-colors">
+                    <div className="flex items-center">
+                      <User className="h-4 w-4 mr-2 text-[#5E5E5E]" />
+                      <span className="text-[#00142a] font-medium">{schedule.contact.name}</span>
+                    </div>
+                    
+                    <div className="flex items-center" title={schedule.body}>
+                      <MessageSquare className="h-4 w-4 mr-2 text-[#5E5E5E]" />
+                      <span className="text-[#00142a] truncate">{truncate(schedule.body, 25)}</span>
+                    </div>
+                    
+                    <div className="flex items-center">
+                      <Calendar className="h-4 w-4 mr-2 text-[#5E5E5E]" />
+                      <div>
+                        <div className="text-[#00142a] font-medium">
+                          {moment(schedule.sendAt).format("DD/MM/YYYY")}
+                        </div>
+                        <div className="text-[#5E5E5E] text-sm flex items-center">
+                          <Clock className="h-3 w-3 mr-1" />
+                          {moment(schedule.sendAt).format("HH:mm:ss")}
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <div className="flex items-center">
+                      <Badge 
+                        variant={schedule.status === 'ENVIADO' ? 'default' : 'secondary'}
+                        className={schedule.status === 'ENVIADO' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}
+                      >
+                        {capitalize(schedule.status)}
+                      </Badge>
+                    </div>
+                    
+                    <div className="flex justify-center space-x-2">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="h-10 w-10 p-0 border-[#DDDDDD] hover:bg-blue-50 hover:border-blue-300"
+                        onClick={() => handleEditSchedule(schedule)}
+                      >
+                        <Edit className="h-5 w-5 text-blue-600" />
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="h-10 w-10 p-0 border-[#DDDDDD] hover:bg-red-50 hover:border-red-300"
+                        onClick={(e) => {
+                          setConfirmModalOpen(true);
+                          setDeletingSchedule(schedule);
+                        }}
+                      >
+                        <Trash2 className="h-5 w-5 text-red-600" />
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+            
+            {!loading && schedules.length === 0 && (
+              <div className="p-8 text-center text-[#5E5E5E]">
+                Nenhum agendamento encontrado
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
   );
 };
 

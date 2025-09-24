@@ -1,66 +1,23 @@
 import React, { useState, useEffect, useRef } from "react";
+import { MessageSquare, Plus, Palette, X } from "lucide-react";
 
 import * as Yup from "yup";
 import { Formik, Form, Field } from "formik";
 import { toast } from "react-toastify";
 
-import { makeStyles } from "@material-ui/core/styles";
-import { green } from "@material-ui/core/colors";
-import Button from "@material-ui/core/Button";
-import TextField from "@material-ui/core/TextField";
-import Dialog from "@material-ui/core/Dialog";
-import DialogActions from "@material-ui/core/DialogActions";
-import DialogContent from "@material-ui/core/DialogContent";
-import DialogTitle from "@material-ui/core/DialogTitle";
-import CircularProgress from "@material-ui/core/CircularProgress";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
+import { Input } from "../ui/input";
+import { Label } from "../ui/label";
+import { Button } from "../ui/button";
+import { Textarea } from "../ui/textarea";
 
 import { i18n } from "../../translate/i18n";
 
 import api from "../../services/api";
 import toastError from "../../errors/toastError";
 import ColorPicker from "../ColorPicker";
-import {
-  IconButton,
-  InputAdornment,
-  Paper,
-  Tab,
-  Tabs,
-} from "@material-ui/core";
-import { Colorize } from "@material-ui/icons";
 import { QueueOptions } from "../QueueOptions";
 import SchedulesForm from "../SchedulesForm";
-
-const useStyles = makeStyles((theme) => ({
-  root: {
-    display: "flex",
-    flexWrap: "wrap",
-  },
-  textField: {
-    marginRight: theme.spacing(1),
-    flex: 1,
-  },
-
-  btnWrapper: {
-    position: "relative",
-  },
-
-  buttonProgress: {
-    color: green[500],
-    position: "absolute",
-    top: "50%",
-    left: "50%",
-    marginTop: -12,
-    marginLeft: -12,
-  },
-  formControl: {
-    margin: theme.spacing(1),
-    minWidth: 120,
-  },
-  colorAdorment: {
-    width: 20,
-    height: 20,
-  },
-}));
 
 const QueueSchema = Yup.object().shape({
   name: Yup.string()
@@ -72,8 +29,6 @@ const QueueSchema = Yup.object().shape({
 });
 
 const QueueModal = ({ open, onClose, queueId }) => {
-  const classes = useStyles();
-
   const initialState = {
     name: "",
     color: "",
@@ -156,187 +111,302 @@ const QueueModal = ({ open, onClose, queueId }) => {
     setTab(0);
   };
 
+  if (!open) return null;
+
   return (
-    <div className={classes.root}>
-      <Dialog
-        maxWidth="md"
-        fullWidth={true}
-        open={open}
-        onClose={handleClose}
-        scroll="paper"
+    <div className="fixed inset-0 z-50 flex items-center justify-center">
+      {/* Overlay */}
+      <div 
+        className="fixed inset-0 bg-black/50 backdrop-blur-sm"
+        onClick={handleClose}
+        style={{ backgroundColor: 'rgba(0, 0, 0, 0.5)' }}
+      />
+      
+      {/* Modal */}
+      <Card 
+        className="relative w-full max-w-2xl mx-4 bg-white shadow-2xl max-h-[90vh] overflow-y-auto"
+        style={{ 
+          border: '1px solid #DDDDDD', 
+          borderRadius: '12px',
+          boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)'
+        }}
       >
-        <DialogTitle>
-          {queueId
-            ? `${i18n.t("queueModal.title.edit")}`
-            : `${i18n.t("queueModal.title.add")}`}
-        </DialogTitle>
-        <Tabs
-          value={tab}
-          indicatorColor="primary"
-          textColor="primary"
-          onChange={(_, v) => setTab(v)}
-          aria-label="disabled tabs example"
-        >
-          <Tab label="Dados da Fila" />
-          {schedulesEnabled && <Tab label="Horários de Atendimento" />}
-        </Tabs>
-        {tab === 0 && (
-          <Paper>
-            <Formik
-              initialValues={queue}
-              enableReinitialize={true}
-              validationSchema={QueueSchema}
-              onSubmit={(values, actions) => {
-                setTimeout(() => {
-                  handleSaveQueue(values);
-                  actions.setSubmitting(false);
-                }, 400);
+        <CardHeader className="pb-4" style={{ backgroundColor: '#F9F9F9', borderColor: '#DDDDDD' }}>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div 
+                className="flex items-center justify-center w-12 h-12 rounded-full" 
+                style={{ backgroundColor: '#E6F2FF' }}
+              >
+                {queueId ? (
+                  <MessageSquare className="h-6 w-6" style={{ color: '#00142a' }} />
+                ) : (
+                  <Plus className="h-6 w-6" style={{ color: '#00142a' }} />
+                )}
+              </div>
+              <div>
+                <CardTitle className="text-lg font-bold" style={{ color: '#00142a' }}>
+                  {queueId
+                    ? `${i18n.t("queueModal.title.edit")}`
+                    : `${i18n.t("queueModal.title.add")}`}
+                </CardTitle>
+                <CardDescription className="text-sm" style={{ color: '#5E5E5E' }}>
+                  {queueId ? 'Edite as informações da fila' : 'Crie uma nova fila de atendimento'}
+                </CardDescription>
+              </div>
+            </div>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleClose}
+              className="h-8 w-8 p-0 hover:bg-gray-100"
+            >
+              <X className="h-5 w-5" />
+            </Button>
+          </div>
+        </CardHeader>
+
+        {/* Tabs */}
+        <div className="flex border-b" style={{ borderColor: '#DDDDDD' }}>
+          <button
+            onClick={() => setTab(0)}
+            className={`px-6 py-3 text-sm font-medium border-b-2 transition-colors ${
+              tab === 0 
+                ? 'border-blue-600 text-blue-600' 
+                : 'border-transparent text-gray-500 hover:text-gray-700'
+            }`}
+            style={{ 
+              borderBottomColor: tab === 0 ? '#00142a' : 'transparent',
+              color: tab === 0 ? '#00142a' : '#5E5E5E'
+            }}
+          >
+            Dados da Fila
+          </button>
+          {schedulesEnabled && (
+            <button
+              onClick={() => setTab(1)}
+              className={`px-6 py-3 text-sm font-medium border-b-2 transition-colors ${
+                tab === 1 
+                  ? 'border-blue-600 text-blue-600' 
+                  : 'border-transparent text-gray-500 hover:text-gray-700'
+              }`}
+              style={{ 
+                borderBottomColor: tab === 1 ? '#00142a' : 'transparent',
+                color: tab === 1 ? '#00142a' : '#5E5E5E'
               }}
             >
-              {({ touched, errors, isSubmitting, values }) => (
-                <Form>
-                  <DialogContent dividers>
-                    <Field
-                      as={TextField}
-                      label={i18n.t("queueModal.form.name")}
-                      autoFocus
-                      name="name"
-                      error={touched.name && Boolean(errors.name)}
-                      helperText={touched.name && errors.name}
-                      variant="outlined"
-                      margin="dense"
-                      className={classes.textField}
-                    />
-                    <Field
-                      as={TextField}
-                      label={i18n.t("queueModal.form.color")}
-                      name="color"
-                      id="color"
-                      onFocus={() => {
-                        setColorPickerModalOpen(true);
-                        greetingRef.current.focus();
-                      }}
-                      error={touched.color && Boolean(errors.color)}
-                      helperText={touched.color && errors.color}
-                      InputProps={{
-                        startAdornment: (
-                          <InputAdornment position="start">
-                            <div
-                              style={{ backgroundColor: values.color }}
-                              className={classes.colorAdorment}
-                            ></div>
-                          </InputAdornment>
-                        ),
-                        endAdornment: (
-                          <IconButton
-                            size="small"
-                            color="default"
-                            onClick={() => setColorPickerModalOpen(true)}
-                          >
-                            <Colorize />
-                          </IconButton>
-                        ),
-                      }}
-                      variant="outlined"
-                      margin="dense"
-                      className={classes.textField}
-                    />
-                    <ColorPicker
-                      open={colorPickerModalOpen}
-                      handleClose={() => setColorPickerModalOpen(false)}
-                      onChange={(color) => {
-                        values.color = color;
-                        setQueue(() => {
-                          return { ...values, color };
-                        });
-                      }}
-                    />
-                    <div style={{ marginTop: 5 }}>
-                          <Field
-                            as={TextField}
-                            label={i18n.t("queueModal.form.greetingMessage")}
-                            type="greetingMessage"
-                            multiline
-                            inputRef={greetingRef}
-                            rows={5}
-                            fullWidth
-                            name="greetingMessage"
-                            error={
-                              touched.greetingMessage &&
-                              Boolean(errors.greetingMessage)
-                            }
-                            helperText={
-                              touched.greetingMessage && errors.greetingMessage
-                            }
-                            variant="outlined"
-                            margin="dense"
-                          />
-                        {schedulesEnabled && (
-                            <Field
-                              as={TextField}
-                              label={i18n.t("queueModal.form.outOfHoursMessage")}
-                              type="outOfHoursMessage"
-                              multiline
-                              rows={5}
-                              fullWidth
-                              name="outOfHoursMessage"
-                              error={
-                                touched.outOfHoursMessage &&
-                                Boolean(errors.outOfHoursMessage)
-                              }
-                              helperText={
-                                touched.outOfHoursMessage && errors.outOfHoursMessage
-                              }
-                              variant="outlined"
-                              margin="dense"
-                            />
-                        )}
-                    </div>
-                    <QueueOptions queueId={queueId} />
-                  </DialogContent>
-                  <DialogActions>
-                    <Button
-                      onClick={handleClose}
-                      color="secondary"
-                      disabled={isSubmitting}
-                      variant="outlined"
-                    >
-                      {i18n.t("queueModal.buttons.cancel")}
-                    </Button>
-                    <Button
-                      type="submit"
-                      color="primary"
-                      disabled={isSubmitting}
-                      variant="contained"
-                      className={classes.btnWrapper}
-                    >
-                      {queueId
-                        ? `${i18n.t("queueModal.buttons.okEdit")}`
-                        : `${i18n.t("queueModal.buttons.okAdd")}`}
-                      {isSubmitting && (
-                        <CircularProgress
-                          size={24}
-                          className={classes.buttonProgress}
+              Horários de Atendimento
+            </button>
+          )}
+        </div>
+
+        {tab === 0 && (
+          <Formik
+            initialValues={queue}
+            enableReinitialize={true}
+            validationSchema={QueueSchema}
+            onSubmit={(values, actions) => {
+              setTimeout(() => {
+                handleSaveQueue(values);
+                actions.setSubmitting(false);
+              }, 400);
+            }}
+          >
+            {({ touched, errors, isSubmitting, values, setFieldValue }) => (
+              <Form>
+                <CardContent className="p-6 space-y-4">
+                  {/* Nome da Fila */}
+                  <div className="flex flex-col space-y-1.5">
+                    <Label htmlFor="name" className="text-sm font-medium" style={{ color: '#1E1E1E' }}>
+                      {i18n.t("queueModal.form.name")}
+                    </Label>
+                    <Field name="name">
+                      {({ field }) => (
+                        <Input 
+                          {...field} 
+                          placeholder="Digite o nome da fila"
+                          className="h-10"
+                          style={{ 
+                            borderColor: touched.name && errors.name ? '#DC2626' : '#DDDDDD',
+                            fontSize: '16px'
+                          }}
+                          autoFocus
                         />
                       )}
-                    </Button>
-                  </DialogActions>
-                </Form>
-              )}
-            </Formik>
-          </Paper>
+                    </Field>
+                    {touched.name && errors.name && (
+                      <p className="text-xs text-red-600">{errors.name}</p>
+                    )}
+                  </div>
+
+                  {/* Cor da Fila */}
+                  <div className="flex flex-col space-y-1.5">
+                    <Label htmlFor="color" className="text-sm font-medium" style={{ color: '#1E1E1E' }}>
+                      {i18n.t("queueModal.form.color")}
+                    </Label>
+                    <div className="flex gap-3 items-center">
+                      <Field name="color">
+                        {({ field }) => (
+                          <Input 
+                            {...field} 
+                            placeholder="#000000"
+                            className="h-10 flex-1"
+                            onFocus={() => {
+                              setColorPickerModalOpen(true);
+                              if (greetingRef.current) greetingRef.current.focus();
+                            }}
+                            style={{ 
+                              borderColor: touched.color && errors.color ? '#DC2626' : '#DDDDDD',
+                              fontSize: '16px'
+                            }}
+                          />
+                        )}
+                      </Field>
+                      <div className="flex items-center gap-2">
+                        <div 
+                          className="w-10 h-10 rounded-lg border-2 border-gray-200 cursor-pointer hover:scale-105 transition-transform"
+                          style={{ backgroundColor: values.color || '#000000' }}
+                          onClick={() => setColorPickerModalOpen(true)}
+                        />
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setColorPickerModalOpen(true)}
+                          className="h-10 w-10 p-0"
+                          style={{ borderColor: '#DDDDDD' }}
+                        >
+                          <Palette className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </div>
+                    {touched.color && errors.color && (
+                      <p className="text-xs text-red-600">{errors.color}</p>
+                    )}
+                  </div>
+
+                  <ColorPicker
+                    open={colorPickerModalOpen}
+                    handleClose={() => setColorPickerModalOpen(false)}
+                    onChange={(color) => {
+                      setFieldValue('color', color);
+                      setQueue(prev => ({ ...prev, color }));
+                    }}
+                  />
+
+                  {/* Mensagem de Saudação */}
+                  <div className="flex flex-col space-y-1.5">
+                    <Label htmlFor="greetingMessage" className="text-sm font-medium" style={{ color: '#1E1E1E' }}>
+                      {i18n.t("queueModal.form.greetingMessage")}
+                    </Label>
+                    <Field name="greetingMessage">
+                      {({ field }) => (
+                        <Textarea 
+                          {...field} 
+                          ref={greetingRef}
+                          placeholder="Digite a mensagem de saudação que será enviada quando o usuário for direcionado para esta fila..."
+                          className="min-h-[120px]"
+                          style={{ 
+                            borderColor: touched.greetingMessage && errors.greetingMessage ? '#DC2626' : '#DDDDDD',
+                            fontSize: '16px'
+                          }}
+                        />
+                      )}
+                    </Field>
+                    {touched.greetingMessage && errors.greetingMessage && (
+                      <p className="text-xs text-red-600">{errors.greetingMessage}</p>
+                    )}
+                  </div>
+
+                  {/* Mensagem Fora do Horário */}
+                  {schedulesEnabled && (
+                    <div className="flex flex-col space-y-1.5">
+                      <Label htmlFor="outOfHoursMessage" className="text-sm font-medium" style={{ color: '#1E1E1E' }}>
+                        {i18n.t("queueModal.form.outOfHoursMessage")}
+                      </Label>
+                      <Field name="outOfHoursMessage">
+                        {({ field }) => (
+                          <Textarea 
+                            {...field} 
+                            placeholder="Digite a mensagem que será enviada fora do horário de atendimento..."
+                            className="min-h-[120px]"
+                            style={{ 
+                              borderColor: touched.outOfHoursMessage && errors.outOfHoursMessage ? '#DC2626' : '#DDDDDD',
+                              fontSize: '16px'
+                            }}
+                          />
+                        )}
+                      </Field>
+                      {touched.outOfHoursMessage && errors.outOfHoursMessage && (
+                        <p className="text-xs text-red-600">{errors.outOfHoursMessage}</p>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Opções da Fila */}
+                  <div className="pt-2 border-t" style={{ borderColor: '#DDDDDD' }}>
+                    <QueueOptions queueId={queueId} />
+                  </div>
+                </CardContent>
+
+                {/* Actions */}
+                <div className="flex gap-3 justify-end p-6 pt-0">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={handleClose}
+                    disabled={isSubmitting}
+                    className="px-6 py-2 h-10"
+                    style={{
+                      borderColor: '#DDDDDD',
+                      color: '#5E5E5E',
+                      borderRadius: '100px',
+                      fontSize: '14px',
+                      fontWeight: '500'
+                    }}
+                  >
+                    {i18n.t("queueModal.buttons.cancel")}
+                  </Button>
+                  <Button
+                    type="submit"
+                    disabled={isSubmitting}
+                    className="px-6 py-2 h-10"
+                    style={{
+                      backgroundColor: isSubmitting ? '#9A9A9A' : '#00142a',
+                      color: '#FFFFFF',
+                      borderRadius: '100px',
+                      fontSize: '14px',
+                      fontWeight: '500'
+                    }}
+                  >
+                    {isSubmitting ? (
+                      <div className="flex items-center gap-2">
+                        <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                        Salvando...
+                      </div>
+                    ) : (
+                      queueId
+                        ? `${i18n.t("queueModal.buttons.okEdit")}`
+                        : `${i18n.t("queueModal.buttons.okAdd")}`
+                    )}
+                  </Button>
+                </div>
+              </Form>
+            )}
+          </Formik>
         )}
+
         {tab === 1 && (
-          <Paper style={{ padding: 20 }}>
+          <div className="p-6">
             <SchedulesForm
               loading={false}
               onSubmit={handleSaveSchedules}
               initialValues={schedules}
               labelSaveButton="Adicionar"
             />
-          </Paper>
+          </div>
         )}
-      </Dialog>
+      </Card>
     </div>
   );
 };

@@ -1,73 +1,43 @@
 import React from "react";
 import { useParams } from "react-router-dom";
-import Grid from "@material-ui/core/Grid";
-import Paper from "@material-ui/core/Paper";
-import { makeStyles } from "@material-ui/core/styles";
+import { Card } from "../../components/ui/card";
 
 import TicketsManager from "../../components/TicketsManager/";
 import Ticket from "../../components/Ticket/";
 
 import { i18n } from "../../translate/i18n";
 
-const useStyles = makeStyles(theme => ({
-	chatContainer: {
-		flex: 1,
-		// backgroundColor: "#eee",
-		padding: theme.spacing(4),
-		height: `calc(100% - 48px)`,
-		overflowY: "hidden",
-	},
-
-	chatPapper: {
-		// backgroundColor: "red",
-		display: "flex",
-		height: "100%",
-	},
-
-	contactsWrapper: {
-		display: "flex",
-		height: "100%",
-		flexDirection: "column",
-		overflowY: "hidden",
-	},
-	messagessWrapper: {
-		display: "flex",
-		height: "100%",
-		flexDirection: "column",
-	},
-	welcomeMsg: {
-		backgroundColor: "#eee",
-		display: "flex",
-		justifyContent: "space-evenly",
-		alignItems: "center",
-		height: "100%",
-		textAlign: "center",
-	},
-}));
-
 const Chat = () => {
-	const classes = useStyles();
 	const { ticketId } = useParams();
 
 	return (
-		<div className={classes.chatContainer}>
-			<div className={classes.chatPapper}>
-				<Grid container spacing={0}>
-					<Grid item xs={4} className={classes.contactsWrapper}>
+		<div className="flex-1 p-4 h-[calc(100%-48px)] overflow-y-hidden" style={{ backgroundColor: '#F9F9F9' }}>
+			<div className="flex h-full">
+				<div className="grid grid-cols-12 gap-0 w-full">
+					<div className="col-span-4 flex flex-col h-full overflow-y-hidden">
 						<TicketsManager />
-					</Grid>
-					<Grid item xs={8} className={classes.messagessWrapper}>
+					</div>
+					<div className="col-span-8 flex flex-col h-full">
 						{ticketId ? (
-							<>
-								<Ticket />
-							</>
+							<Ticket />
 						) : (
-							<Paper square variant="outlined" className={classes.welcomeMsg}>
-								<span>{i18n.t("chat.noTicketMessage")}</span>
-							</Paper>
+							<Card 
+								className="flex items-center justify-center h-full text-center"
+								style={{ 
+									backgroundColor: '#F9F9F9', 
+									borderColor: '#DDDDDD'
+								}}
+							>
+								<span 
+									className="text-lg font-medium"
+									style={{ color: '#5E5E5E' }}
+								>
+									{i18n.t("chat.noTicketMessage")}
+								</span>
+							</Card>
 						)}
-					</Grid>
-				</Grid>
+					</div>
+				</div>
 			</div>
 		</div>
 	);

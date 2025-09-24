@@ -66,38 +66,46 @@ const Chart = () => {
 
 	return (
 		<React.Fragment>
-			<Title>{`${i18n.t("dashboard.charts.perDay.title")}${
-				tickets.length
-			}`}</Title>
-			<ResponsiveContainer>
+			<ResponsiveContainer width="100%" height="100%">
 				<BarChart
 					data={chartData}
 					barSize={40}
-					width={730}
-					height={250}
 					margin={{
-						top: 16,
-						right: 16,
-						bottom: 0,
-						left: 24,
+						top: 20,
+						right: 30,
+						bottom: 20,
+						left: 20,
 					}}
 				>
-					<CartesianGrid strokeDasharray="3 3" />
-					<XAxis dataKey="time" stroke={theme.palette.text.secondary} />
+					<CartesianGrid strokeDasharray="3 3" stroke="#F0F0F0" />
+					<XAxis 
+						dataKey="time" 
+						stroke="#5E5E5E"
+						fontSize={12}
+						tickLine={false}
+						axisLine={false}
+					/>
 					<YAxis
 						type="number"
 						allowDecimals={false}
-						stroke={theme.palette.text.secondary}
+						stroke="#5E5E5E"
+						fontSize={12}
+						tickLine={false}
+						axisLine={false}
 					>
 						<Label
 							angle={270}
 							position="left"
-							style={{ textAnchor: "middle", fill: theme.palette.text.primary }}
+							style={{ textAnchor: "middle", fill: "#5E5E5E", fontSize: "12px" }}
 						>
 							Tickets
 						</Label>
 					</YAxis>
-					<Bar dataKey="amount" fill={theme.palette.primary.main} />
+					<Bar 
+						dataKey="amount" 
+						fill="#b48032"
+						radius={[4, 4, 0, 0]}
+					/>
 				</BarChart>
 			</ResponsiveContainer>
 		</React.Fragment>

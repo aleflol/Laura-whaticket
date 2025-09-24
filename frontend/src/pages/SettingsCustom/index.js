@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from "react";
 import MainContainer from "../../components/MainContainer";
-import MainHeader from "../../components/MainHeader";
 import Title from "../../components/Title";
-import { makeStyles, Paper, Tabs, Tab } from "@material-ui/core";
+import Icon from "../../components/Icon";
 
-import TabPanel from "../../components/TabPanel";
+// Shadcn/UI Components
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../components/ui/tabs";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../../components/ui/card";
 
 import SchedulesForm from "../../components/SchedulesForm";
 import CompaniesManager from "../../components/CompaniesManager";
@@ -21,42 +22,7 @@ import useSettings from "../../hooks/useSettings";
 
 import OnlyForSuperUser from "../../components/OnlyForSuperUser";
 
-const useStyles = makeStyles((theme) => ({
-  root: {
-    flex: 1,
-    backgroundColor: theme.palette.background.paper,
-  },
-  mainPaper: {
-    ...theme.scrollbarStyles,
-    overflowY: "scroll",
-    flex: 1,
-  },
-  tab: {
-    background: "#f2f5f3",
-    borderRadius: 4,
-  },
-  paper: {
-    ...theme.scrollbarStyles,
-    overflowY: "scroll",
-    padding: theme.spacing(2),
-    display: "flex",
-    alignItems: "center",
-    width: "100%",
-  },
-  container: {
-    width: "100%",
-    maxHeight: "100%",
-  },
-  control: {
-    padding: theme.spacing(1),
-  },
-  textfield: {
-    width: "100%",
-  },
-}));
-
 const SettingsCustom = () => {
-  const classes = useStyles();
   const [tab, setTab] = useState("options");
   const [schedules, setSchedules] = useState([]);
   const [company, setCompany] = useState({});
@@ -100,35 +66,34 @@ const SettingsCustom = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const handleTabChange = (event, newValue) => {
-      async function findData() {
-        setLoading(true);
-        try {
-          const companyId = localStorage.getItem("companyId");
-          const company = await find(companyId);
-          const settingList = await getAllSettings();
-          setCompany(company);
-          setSchedules(company.schedules);
-          setSettings(settingList);
-  
-          if (Array.isArray(settingList)) {
-            const scheduleType = settingList.find(
-              (d) => d.key === "scheduleType"
-            );
-            if (scheduleType) {
-              setSchedulesEnabled(scheduleType.value === "company");
-            }
+  const handleTabChange = (newValue) => {
+    async function findData() {
+      setLoading(true);
+      try {
+        const companyId = localStorage.getItem("companyId");
+        const company = await find(companyId);
+        const settingList = await getAllSettings();
+        setCompany(company);
+        setSchedules(company.schedules);
+        setSettings(settingList);
+
+        if (Array.isArray(settingList)) {
+          const scheduleType = settingList.find(
+            (d) => d.key === "scheduleType"
+          );
+          if (scheduleType) {
+            setSchedulesEnabled(scheduleType.value === "company");
           }
-  
-          const user = await getCurrentUserInfo();
-          setCurrentUser(user);
-        } catch (e) {
-          toast.error(e);
         }
-        setLoading(false);
+
+        const user = await getCurrentUserInfo();
+        setCurrentUser(user);
+      } catch (e) {
+        toast.error(e);
       }
-      findData();
-      // eslint-disable-next-line react-hooks/exhaustive-deps
+      setLoading(false);
+    }
+    findData();
 
     setTab(newValue);
   };
@@ -150,85 +115,227 @@ const SettingsCustom = () => {
   };
 
   return (
-    <MainContainer className={classes.root}>
-      <MainHeader>
-        <Title>{i18n.t("settings.title")}</Title>
-      </MainHeader>
-      <Paper className={classes.mainPaper} elevation={1}>
-        <Tabs
-          value={tab}
-          indicatorColor="primary"
-          textColor="primary"
-          scrollButtons="on"
-          variant="scrollable"
-          onChange={handleTabChange}
-          className={classes.tab}
-        >
-          <Tab label="Opções" value={"options"} />
-          {schedulesEnabled && <Tab label="Horários" value={"schedules"} />}
-          {isSuper() ? <Tab label="Empresas" value={"companies"} /> : null}
-          {isSuper() ? <Tab label="Planos" value={"plans"} /> : null}
-          {isSuper() ? <Tab label="Ajuda" value={"helps"} /> : null}
-        </Tabs>
-        <Paper className={classes.paper} elevation={0}>
-          <TabPanel
-            className={classes.container}
-            value={tab}
-            name={"schedules"}
+    <div className="min-h-screen" style={{ backgroundColor: '#F9F9F9' }}>
+      <MainContainer>
+        
+        <div className="w-full px-1 py-2">
+          <Card 
+            className="bg-white shadow-sm overflow-hidden" 
+            style={{ border: '1px solid #DDDDDD', borderRadius: '12px' }}
           >
-            <SchedulesForm
-              loading={loading}
-              onSubmit={handleSubmitSchedules}
-              initialValues={schedules}
-            />
-          </TabPanel>
-          <OnlyForSuperUser
-            user={currentUser}
-            yes={() => (
-              <TabPanel
-                className={classes.container}
-                value={tab}
-                name={"companies"}
+            <CardHeader 
+              className="border-b px-3 py-2" 
+              style={{ backgroundColor: '#F9F9F9', borderColor: '#DDDDDD' }}
+            >
+              <CardTitle 
+                className="text-lg font-semibold" 
+                style={{ color: '#1E1E1E' }}
               >
-                <CompaniesManager />
-              </TabPanel>
-            )}
-          />
-          <OnlyForSuperUser
-            user={currentUser}
-            yes={() => (
-              <TabPanel
-                className={classes.container}
-                value={tab}
-                name={"plans"}
+                Configurações do Sistema
+              </CardTitle>
+              <CardDescription 
+                className="text-sm mt-1" 
+                style={{ color: '#5E5E5E' }}
               >
-                <PlansManager />
-              </TabPanel>
-            )}
-          />
-          <OnlyForSuperUser
-            user={currentUser}
-            yes={() => (
-              <TabPanel
-                className={classes.container}
-                value={tab}
-                name={"helps"}
+                Gerencie as configurações e preferências do sistema
+              </CardDescription>
+            </CardHeader>
+
+            <CardContent className="p-0">
+              <Tabs 
+                value={tab} 
+                onValueChange={handleTabChange}
+                className="w-full"
               >
-                <HelpsManager />
-              </TabPanel>
-            )}
-          />
-          <TabPanel className={classes.container} value={tab} name={"options"}>
-            <Options
-              settings={settings}
-              scheduleTypeChanged={(value) =>
-                setSchedulesEnabled(value === "company")
-              }
-            />
-          </TabPanel>
-        </Paper>
-      </Paper>
-    </MainContainer>
+                <div 
+                  className="border-b px-3 py-2" 
+                  style={{ backgroundColor: '#FFFFFF', borderColor: '#DDDDDD' }}
+                >
+                  <TabsList 
+                    className="inline-flex h-10 items-center justify-start rounded-full p-1 gap-1"
+                    style={{ 
+                      backgroundColor: '#F9F9F9', 
+                      border: '1px solid #DDDDDD'
+                    }}
+                  >
+                    <TabsTrigger 
+                      value="options"
+                      className="inline-flex items-center justify-center whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50"
+                      style={{
+                        color: tab === 'options' ? '#FFFFFF' : '#5E5E5E',
+                        backgroundColor: tab === 'options' ? '#00142a' : 'transparent',
+                        boxShadow: tab === 'options' ? '0px 1px 2px 0px rgba(16,24,40,0.05)' : 'none'
+                      }}
+                    >
+                      <Icon 
+                        name="settings-02" 
+                        className="w-4 h-4 mr-2" 
+                        style={{ 
+                          filter: tab === 'options' 
+                            ? 'brightness(0) invert(1)' 
+                            : 'invert(49%) sepia(48%) saturate(1458%) hue-rotate(22deg) brightness(91%) contrast(88%)'
+                        }} 
+                      />
+                      Opções
+                    </TabsTrigger>
+                    
+                    {schedulesEnabled && (
+                      <TabsTrigger 
+                        value="schedules"
+                        className="inline-flex items-center justify-center whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50"
+                        style={{
+                          color: tab === 'schedules' ? '#FFFFFF' : '#5E5E5E',
+                          backgroundColor: tab === 'schedules' ? '#00142a' : 'transparent',
+                          boxShadow: tab === 'schedules' ? '0px 1px 2px 0px rgba(16,24,40,0.05)' : 'none'
+                        }}
+                      >
+                        <Icon 
+                          name="clock" 
+                          className="w-4 h-4 mr-2" 
+                          style={{ 
+                            filter: tab === 'schedules' 
+                              ? 'brightness(0) invert(1)' 
+                              : 'invert(49%) sepia(48%) saturate(1458%) hue-rotate(22deg) brightness(91%) contrast(88%)'
+                          }} 
+                        />
+                        Horários
+                      </TabsTrigger>
+                    )}
+                    
+                    {isSuper() && (
+                      <TabsTrigger 
+                        value="companies"
+                        className="inline-flex items-center justify-center whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50"
+                        style={{
+                          color: tab === 'companies' ? '#FFFFFF' : '#5E5E5E',
+                          backgroundColor: tab === 'companies' ? '#00142a' : 'transparent',
+                          boxShadow: tab === 'companies' ? '0px 1px 2px 0px rgba(16,24,40,0.05)' : 'none'
+                        }}
+                      >
+                        <Icon 
+                          name="building-01" 
+                          className="w-4 h-4 mr-2" 
+                          style={{ 
+                            filter: tab === 'companies' 
+                              ? 'brightness(0) invert(1)' 
+                              : 'invert(49%) sepia(48%) saturate(1458%) hue-rotate(22deg) brightness(91%) contrast(88%)'
+                          }} 
+                        />
+                        Empresas
+                      </TabsTrigger>
+                    )}
+                    
+                    {isSuper() && (
+                      <TabsTrigger 
+                        value="plans"
+                        className="inline-flex items-center justify-center whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50"
+                        style={{
+                          color: tab === 'plans' ? '#FFFFFF' : '#5E5E5E',
+                          backgroundColor: tab === 'plans' ? '#00142a' : 'transparent',
+                          boxShadow: tab === 'plans' ? '0px 1px 2px 0px rgba(16,24,40,0.05)' : 'none'
+                        }}
+                      >
+                        <Icon 
+                          name="credit-card-01" 
+                          className="w-4 h-4 mr-2" 
+                          style={{ 
+                            filter: tab === 'plans' 
+                              ? 'brightness(0) invert(1)' 
+                              : 'invert(49%) sepia(48%) saturate(1458%) hue-rotate(22deg) brightness(91%) contrast(88%)'
+                          }} 
+                        />
+                        Planos
+                      </TabsTrigger>
+                    )}
+                    
+                    {isSuper() && (
+                      <TabsTrigger 
+                        value="helps"
+                        className="inline-flex items-center justify-center whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50"
+                        style={{
+                          color: tab === 'helps' ? '#FFFFFF' : '#5E5E5E',
+                          backgroundColor: tab === 'helps' ? '#00142a' : 'transparent',
+                          boxShadow: tab === 'helps' ? '0px 1px 2px 0px rgba(16,24,40,0.05)' : 'none'
+                        }}
+                      >
+                        <Icon 
+                          name="help-circle" 
+                          className="w-4 h-4 mr-2" 
+                          style={{ 
+                            filter: tab === 'helps' 
+                              ? 'brightness(0) invert(1)' 
+                              : 'invert(49%) sepia(48%) saturate(1458%) hue-rotate(22deg) brightness(91%) contrast(88%)'
+                          }} 
+                        />
+                        Ajuda
+                      </TabsTrigger>
+                    )}
+                  </TabsList>
+                </div>
+
+                <div className="p-3">
+                  <TabsContent value="options" className="mt-0">
+                    <div className="w-full">
+                      <Options
+                        settings={settings}
+                        scheduleTypeChanged={(value) =>
+                          setSchedulesEnabled(value === "company")
+                        }
+                      />
+                    </div>
+                  </TabsContent>
+
+                  {schedulesEnabled && (
+                    <TabsContent value="schedules" className="mt-0">
+                      <div className="w-full">
+                        <SchedulesForm
+                          loading={loading}
+                          onSubmit={handleSubmitSchedules}
+                          initialValues={schedules}
+                        />
+                      </div>
+                    </TabsContent>
+                  )}
+
+                  <OnlyForSuperUser
+                    user={currentUser}
+                    yes={() => (
+                      <TabsContent value="companies" className="mt-0">
+                        <div className="w-full">
+                          <CompaniesManager />
+                        </div>
+                      </TabsContent>
+                    )}
+                  />
+
+                  <OnlyForSuperUser
+                    user={currentUser}
+                    yes={() => (
+                      <TabsContent value="plans" className="mt-0">
+                        <div className="w-full">
+                          <PlansManager />
+                        </div>
+                      </TabsContent>
+                    )}
+                  />
+
+                  <OnlyForSuperUser
+                    user={currentUser}
+                    yes={() => (
+                      <TabsContent value="helps" className="mt-0">
+                        <div className="w-full">
+                          <HelpsManager />
+                        </div>
+                      </TabsContent>
+                    )}
+                  />
+                </div>
+              </Tabs>
+            </CardContent>
+          </Card>
+        </div>
+      </MainContainer>
+    </div>
   );
 };
 

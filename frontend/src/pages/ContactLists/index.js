@@ -1,38 +1,23 @@
 import React, { useState, useEffect, useReducer } from "react";
 import { toast } from "react-toastify";
-
 import { useHistory } from "react-router-dom";
 
-import { makeStyles } from "@material-ui/core/styles";
-import Paper from "@material-ui/core/Paper";
-import Button from "@material-ui/core/Button";
-import Table from "@material-ui/core/Table";
-import TableBody from "@material-ui/core/TableBody";
-import TableCell from "@material-ui/core/TableCell";
-import TableHead from "@material-ui/core/TableHead";
-import TableRow from "@material-ui/core/TableRow";
-import IconButton from "@material-ui/core/IconButton";
-import SearchIcon from "@material-ui/icons/Search";
-import TextField from "@material-ui/core/TextField";
-import InputAdornment from "@material-ui/core/InputAdornment";
+// Shadcn/UI Components
+import { Button } from "../../components/ui/button";
+import { Input } from "../../components/ui/input";
+import { Badge } from "../../components/ui/badge";
 
-import DeleteOutlineIcon from "@material-ui/icons/DeleteOutline";
-import EditIcon from "@material-ui/icons/Edit";
-import PeopleIcon from "@material-ui/icons/People";
-import DownloadIcon from "@material-ui/icons/GetApp";
+// Lucide React Icons
+import { Search, Edit, Trash2, Plus, Users, Download } from "lucide-react";
 
-import MainContainer from "../../components/MainContainer";
-import MainHeader from "../../components/MainHeader";
-import Title from "../../components/Title";
-
-import api from "../../services/api";
-import { i18n } from "../../translate/i18n";
-import TableRowSkeleton from "../../components/TableRowSkeleton";
+// Components
 import ContactListDialog from "../../components/ContactListDialog";
 import ConfirmationModal from "../../components/ConfirmationModal";
-import toastError from "../../errors/toastError";
-import { Grid } from "@material-ui/core";
 
+// Services and Utils
+import api from "../../services/api";
+import { i18n } from "../../translate/i18n";
+import toastError from "../../errors/toastError";
 import planilhaExemplo from "../../assets/planilha.xlsx";
 import { socketConnection } from "../../services/socket";
 
@@ -80,17 +65,7 @@ const reducer = (state, action) => {
   }
 };
 
-const useStyles = makeStyles((theme) => ({
-  mainPaper: {
-    flex: 1,
-    padding: theme.spacing(1),
-    overflowY: "scroll",
-    ...theme.scrollbarStyles,
-  },
-}));
-
 const ContactLists = () => {
-  const classes = useStyles();
   const history = useHistory();
 
   const [loading, setLoading] = useState(false);
@@ -195,7 +170,7 @@ const ContactLists = () => {
   };
 
   return (
-    <MainContainer>
+    <div className="h-screen flex flex-col bg-[#F9F9F9]">
       <ConfirmationModal
         title={
           deletingContactList &&
@@ -215,109 +190,118 @@ const ContactLists = () => {
         aria-labelledby="form-dialog-title"
         contactListId={selectedContactList && selectedContactList.id}
       />
-      <MainHeader>
-        <Grid style={{ width: "99.6%" }} container>
-          <Grid xs={12} sm={8} item>
-            <Title>{i18n.t("contactLists.title")}</Title>
-          </Grid>
-          <Grid xs={12} sm={4} item>
-            <Grid spacing={2} container>
-              <Grid xs={7} sm={6} item>
-                <TextField
-                  fullWidth
+      
+      <div className="flex-1 p-4 overflow-y-auto" onScroll={handleScroll}>
+        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 h-full">
+          <div className="flex justify-between items-center mb-6">
+            <h1 className="text-2xl font-semibold text-[#00142a]">{i18n.t("contactLists.title")}</h1>
+            <div className="flex items-center space-x-4">
+              <div className="relative">
+                <Search className="absolute left-3 top-3 h-4 w-4 text-[#5E5E5E]" />
+                <Input
                   placeholder={i18n.t("contacts.searchPlaceholder")}
-                  type="search"
                   value={searchParam}
                   onChange={handleSearch}
-                  InputProps={{
-                    startAdornment: (
-                      <InputAdornment position="start">
-                        <SearchIcon style={{ color: "gray" }} />
-                      </InputAdornment>
-                    ),
-                  }}
+                  className="pl-10 h-12 border-[#DDDDDD] focus:border-[#00142a] w-64"
+                  style={{ borderRadius: "12px" }}
                 />
-              </Grid>
-              <Grid xs={5} sm={6} item>
-                <Button
-                  fullWidth
-                  variant="contained"
-                  color="primary"
-                  onClick={handleOpenContactListModal}
-                >
-                  {i18n.t("contactLists.buttons.add")}
-                </Button>
-              </Grid>
-            </Grid>
-          </Grid>
-        </Grid>
-      </MainHeader>
-      <Paper
-        className={classes.mainPaper}
-        variant="outlined"
-        onScroll={handleScroll}
-      >
-        <Table size="small">
-          <TableHead>
-            <TableRow>
-              <TableCell align="center">
-                {i18n.t("contactLists.table.name")}
-              </TableCell>
-              <TableCell align="center">
-                {i18n.t("contactLists.table.contacts")}
-              </TableCell>
-              <TableCell align="center">
-                {i18n.t("contactLists.table.actions")}
-              </TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            <>
-              {contactLists.map((contactList) => (
-                <TableRow key={contactList.id}>
-                  <TableCell align="center">{contactList.name}</TableCell>
-                  <TableCell align="center">
-                    {contactList.contactsCount || 0}
-                  </TableCell>
-                  <TableCell align="center">
-                    <a href={planilhaExemplo} download="planilha.xlsx">
-                      <IconButton size="small" title="Baixar Planilha Exemplo">
-                        <DownloadIcon />
-                      </IconButton>
-                    </a>
+              </div>
+              <Button
+                className="bg-[#00142a] hover:bg-[#001222] text-white h-10"
+                style={{ borderRadius: "100px" }}
+                onClick={handleOpenContactListModal}
+              >
+                <Plus className="h-4 w-4 mr-2" />
+                {i18n.t("contactLists.buttons.add")}
+              </Button>
+            </div>
+          </div>
 
-                    <IconButton
-                      size="small"
-                      onClick={() => goToContacts(contactList.id)}
-                    >
-                      <PeopleIcon />
-                    </IconButton>
+          <div className="border border-[#DDDDDD] rounded-lg overflow-hidden">
+            <div className="grid grid-cols-3 gap-4 p-4 bg-gray-50 border-b border-[#DDDDDD] font-medium text-[#00142a]">
+              <div>{i18n.t("contactLists.table.name")}</div>
+              <div className="text-center">{i18n.t("contactLists.table.contacts")}</div>
+              <div className="text-center">{i18n.t("contactLists.table.actions")}</div>
+            </div>
+            
+            {loading ? (
+              <div className="p-8 text-center text-[#5E5E5E]">
+                Carregando listas de contatos...
+              </div>
+            ) : (
+              <div className="divide-y divide-[#DDDDDD]">
+                {contactLists.map((contactList) => (
+                  <div key={contactList.id} className="grid grid-cols-3 gap-4 p-4 hover:bg-gray-50 transition-colors">
+                    <div className="flex items-center">
+                      <Users className="h-4 w-4 mr-2 text-[#5E5E5E]" />
+                      <span className="text-[#00142a] font-medium">{contactList.name}</span>
+                    </div>
+                    
+                    <div className="flex justify-center">
+                      <Badge variant="secondary" className="bg-blue-100 text-blue-800">
+                        {contactList.contactsCount || 0} contatos
+                      </Badge>
+                    </div>
+                    
+                    <div className="flex justify-center space-x-2">
+                      <a href={planilhaExemplo} download="planilha.xlsx">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="h-10 w-10 p-0 border-[#DDDDDD] hover:bg-green-50 hover:border-green-300"
+                          title="Baixar Planilha Exemplo"
+                        >
+                          <Download className="h-4 w-4 text-green-600" />
+                        </Button>
+                      </a>
 
-                    <IconButton
-                      size="small"
-                      onClick={() => handleEditContactList(contactList)}
-                    >
-                      <EditIcon />
-                    </IconButton>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="h-10 w-10 p-0 border-[#DDDDDD] hover:bg-blue-50 hover:border-blue-300"
+                        onClick={() => goToContacts(contactList.id)}
+                        title="Ver Contatos"
+                      >
+                        <Users className="h-4 w-4 text-blue-600" />
+                      </Button>
 
-                    <IconButton
-                      size="small"
-                      onClick={(e) => {
-                        setConfirmModalOpen(true);
-                        setDeletingContactList(contactList);
-                      }}
-                    >
-                      <DeleteOutlineIcon />
-                    </IconButton>
-                  </TableCell>
-                </TableRow>
-              ))}
-              {loading && <TableRowSkeleton columns={3} />}
-            </>
-          </TableBody>
-        </Table>
-      </Paper>
-    </MainContainer>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="h-10 w-10 p-0 border-[#DDDDDD] hover:bg-blue-50 hover:border-blue-300"
+                        onClick={() => handleEditContactList(contactList)}
+                        title="Editar"
+                      >
+                        <Edit className="h-4 w-4 text-blue-600" />
+                      </Button>
+
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="h-10 w-10 p-0 border-[#DDDDDD] hover:bg-red-50 hover:border-red-300"
+                        onClick={(e) => {
+                          setConfirmModalOpen(true);
+                          setDeletingContactList(contactList);
+                        }}
+                        title="Excluir"
+                      >
+                        <Trash2 className="h-4 w-4 text-red-600" />
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+            
+            {!loading && contactLists.length === 0 && (
+              <div className="p-8 text-center text-[#5E5E5E]">
+                Nenhuma lista de contatos encontrada
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
   );
 };
 

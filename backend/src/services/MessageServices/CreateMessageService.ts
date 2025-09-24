@@ -51,32 +51,35 @@ const CreateMessageService = async ({
 
     // 🧠 ENVIA PARA N8N SE FOR MENSAGEM RECEBIDA
     if (message && !message.fromMe) {
+      // Configuração dos webhooks via variáveis de ambiente ou valores padrão
+      let webhookUrl: string;
+      const baseUrl = process.env.N8N_BASE_URL || "https://n8n.talktrackdigital.com.br";
+      
+      if (companyId == 2) {
+        webhookUrl = process.env.N8N_WEBHOOK_COMPANY_2 || `${baseUrl}/webhook-test/240b36f9-9d6d-4946-864b-8b681f3ec906`;
+      } else if (companyId == 5) { // Resenha
+        webhookUrl = process.env.N8N_WEBHOOK_COMPANY_5 || `${baseUrl}/webhook/240b36f9-9d6d-4946-864b-8b681f3ec906`;
+      } else if (companyId == 3) { // Laura
+        webhookUrl = process.env.N8N_WEBHOOK_COMPANY_3 || `${baseUrl}/webhook/laura-agent`;
+      } else if (companyId == 6) { // conveniencia
+        webhookUrl = process.env.N8N_WEBHOOK_COMPANY_6 || `${baseUrl}/webhook/conveniencia-agente`;
+        
+      } else if (companyId == 7) { // Jardim Plan
+        webhookUrl = process.env.N8N_WEBHOOK_COMPANY_7 || `${baseUrl}/webhook/conveniencia-agente`;
+      } else if (companyId == 9) { // Sacola
+        webhookUrl = process.env.N8N_WEBHOOK_COMPANY_9 || `${baseUrl}/webhook/sacola-agente`;
+      } else if (companyId == 8) { // Barbearia legado
+        webhookUrl = process.env.N8N_WEBHOOK_COMPANY_8 || `${baseUrl}/webhook/babearia-legado`;
+      } else {
+        webhookUrl = process.env.N8N_WEBHOOK_DEFAULT || `${baseUrl}/webhook-test/conveniencia-agente`;
+      }
+
       try {
         // Carregar as tags associadas ao ticket
         const ticketWithTags = await Ticket.findOne({
           where: { id: message.ticketId },
           include: ["tags"] // Inclui as tags associadas ao ticket
         });
-
-        let webhookUrl;
-        if (companyId == 2) {
-          webhookUrl = "https://n8n.talktrackdigital.com.br/webhook-test/240b36f9-9d6d-4946-864b-8b681f3ec906";
-        } else if (companyId == 5) { // Resenha
-          webhookUrl = "https://n8n.talktrackdigital.com.br/webhook/240b36f9-9d6d-4946-864b-8b681f3ec906";
-        } else if (companyId == 3) { // Laura
-          webhookUrl = "https://n8n.talktrackdigital.com.br/webhook/laura-agent";
-        } else if (companyId == 6) { // conveniencia
-          webhookUrl = "https://n8n.talktrackdigital.com.br/webhook/conveniencia-agente";
-        } else if (companyId == 7) { // Jardim Plan
-        webhookUrl = "https://n8n.talktrackdigital.com.br/webhook/conveniencia-agente";
-        } else if (companyId == 9) { // Sacola
-          webhookUrl = "https://n8n.talktrackdigital.com.br/webhook/sacola-agente";
-        } else if (companyId == 8) { // Barbearia legado
-        webhookUrl = "https://n8n.talktrackdigital.com.br/webhook/babearia-legado";
-          
-        } else {
-          webhookUrl = "https://n8n.talktrackdigital.com.br/webhook/92c7d556-6301-4ae0-b924-9310696e3d84";
-        }
 
         await axios.post(webhookUrl, {
           messageId: message.id,
@@ -89,10 +92,35 @@ const CreateMessageService = async ({
           companyId: companyId,
           tags: ticketWithTags?.tags || [],
           queue: message.ticket?.queue || null
+        }, {
+          timeout: 10000, // 10 segundos de timeout
+          headers: {
+            'Content-Type': 'application/json'
+          }
         });
-        console.log("foi enviado");
-      } catch (error) {
-        console.error("Erro ao enviar mensagem para n8n:", error);
+        console.log(`✅ Mensagem enviada com sucesso para n8n - Company: ${companyId}, Ticket: ${message.ticketId}`);
+      } catch (error: any) {
+        if (error.response) {
+          // Erro de resposta do servidor (4xx, 5xx)
+          console.error(`❌ Erro HTTP ao enviar para n8n - Status: ${error.response.status}, Company: ${companyId}:`, {
+            status: error.response.status,
+            statusText: error.response.statusText,
+            url: webhookUrl,
+            data: error.response.data
+          });
+        } else if (error.request) {
+          // Erro de rede (sem resposta)
+          console.error(`🌐 Erro de conexão com n8n - Company: ${companyId}:`, {
+            url: webhookUrl,
+            message: error.message
+          });
+        } else {
+          // Outro tipo de erro
+          console.error(`⚠️ Erro ao configurar requisição para n8n - Company: ${companyId}:`, error.message);
+        }
+        
+        // Não falha o processo principal se o webhook falhar
+        console.log(`📝 Mensagem processada normalmente mesmo com falha no webhook - MessageId: ${message.id}`);
       }
     }
     const io = getIO();

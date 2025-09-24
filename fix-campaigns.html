@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Ativar Menu Campanhas</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background: #f5f5f5; }
+        .container { max-width: 600px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        button { background: #00142a; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; margin: 10px 5px; }
+        button:hover { background: #002a54; }
+        .info { background: #e3f2fd; padding: 15px; border-radius: 5px; margin: 10px 0; }
+        .success { background: #e8f5e8; padding: 15px; border-radius: 5px; margin: 10px 0; color: #2e7d32; }
+        .error { background: #ffebee; padding: 15px; border-radius: 5px; margin: 10px 0; color: #c62828; }
+        pre { background: #f5f5f5; padding: 10px; border-radius: 3px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 Ativar Menu Campanhas - Laura Whaticket</h1>
+        
+        <div class="info">
+            <strong>Problema:</strong> O menu "Campanhas" não aparece porque falta a configuração <code>cshow</code> no localStorage.
+        </div>
+
+        <h3>Verificação Atual:</h3>
+        <button onclick="checkCurrentStatus()">🔍 Verificar Status Atual</button>
+        <div id="status"></div>
+
+        <h3>Solução:</h3>
+        <button onclick="enableCampaigns()">✅ Ativar Menu Campanhas</button>
+        <button onclick="disableCampaigns()">❌ Desativar Menu Campanhas</button>
+        <div id="result"></div>
+
+        <h3>Instruções:</h3>
+        <ol>
+            <li>Clique em "Verificar Status Atual" para ver o estado</li>
+            <li>Clique em "Ativar Menu Campanhas" para habilitar</li>
+            <li>Recarregue a página do sistema (F5)</li>
+            <li>O menu "Campanhas" deve aparecer no menu lateral</li>
+        </ol>
+
+        <div class="info">
+            <strong>Ou execute manualmente no console (F12):</strong>
+            <pre>localStorage.setItem("cshow", "true");
+location.reload();</pre>
+        </div>
+    </div>
+
+    <script>
+        function checkCurrentStatus() {
+            const statusDiv = document.getElementById('status');
+            const cshow = localStorage.getItem('cshow');
+            
+            if (cshow) {
+                statusDiv.innerHTML = '<div class="success"><strong>✅ Status:</strong> Menu Campanhas ATIVADO<br><strong>Valor:</strong> ' + cshow + '</div>';
+            } else {
+                statusDiv.innerHTML = '<div class="error"><strong>❌ Status:</strong> Menu Campanhas DESATIVADO<br><strong>Valor:</strong> null</div>';
+            }
+        }
+
+        function enableCampaigns() {
+            try {
+                localStorage.setItem('cshow', 'true');
+                document.getElementById('result').innerHTML = '<div class="success"><strong>✅ Sucesso!</strong> Menu Campanhas foi ativado.<br><strong>Próximo passo:</strong> Recarregue a página do sistema (F5)</div>';
+            } catch (error) {
+                document.getElementById('result').innerHTML = '<div class="error"><strong>❌ Erro:</strong> ' + error.message + '</div>';
+            }
+        }
+
+        function disableCampaigns() {
+            try {
+                localStorage.removeItem('cshow');
+                document.getElementById('result').innerHTML = '<div class="info"><strong>🔄 Info:</strong> Menu Campanhas foi desativado.<br><strong>Próximo passo:</strong> Recarregue a página do sistema (F5)</div>';
+            } catch (error) {
+                document.getElementById('result').innerHTML = '<div class="error"><strong>❌ Erro:</strong> ' + error.message + '</div>';
+            }
+        }
+
+        // Verificação automática ao carregar
+        window.onload = function() {
+            checkCurrentStatus();
+        }
+    </script>
+</body>
+</html>

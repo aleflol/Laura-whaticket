@@ -2,11 +2,112 @@
 <html lang="en">
 	<head>
 		<title>Lara</title>
+		<script>
+			// Polyfill para process (para compatibilidade com bibliotecas Node.js)
+			window.process = window.process || { env: {} };
+			
+			// Função para remover overlays problemáticos
+			function removeProblematicOverlays() {
+				// Remover iframes com z-index muito alto que bloqueiam a tela
+				const problematicoIframes = document.querySelectorAll('iframe[style*="z-index: 2147483647"]');
+				problematicoIframes.forEach(iframe => {
+					console.warn('Removendo iframe problemático:', iframe);
+					iframe.remove();
+				});
+
+				// Remover qualquer iframe que cubra toda a tela sem propósito
+				const fullScreenIframes = document.querySelectorAll('iframe[style*="position: fixed"][style*="top: 0"][style*="left: 0"][style*="width: 100%"][style*="height: 100%"]');
+				fullScreenIframes.forEach(iframe => {
+					if (!iframe.src || iframe.src === 'about:blank') {
+						console.warn('Removendo iframe fullscreen vazio:', iframe);
+						iframe.remove();
+					}
+				});
+			}
+
+			// Executar verificação quando a página carregar
+			document.addEventListener('DOMContentLoaded', function() {
+				removeProblematicOverlays();
+				
+				// Verificar periodicamente por overlays problemáticos
+				setInterval(removeProblematicOverlays, 5000);
+			});
+
+			// Observer para detectar iframes sendo adicionados dinamicamente
+			if (typeof MutationObserver !== 'undefined') {
+				const observer = new MutationObserver(function(mutations) {
+					mutations.forEach(function(mutation) {
+						mutation.addedNodes.forEach(function(node) {
+							if (node.tagName === 'IFRAME' && node.style.zIndex === '2147483647') {
+								console.warn('Detectado iframe problemático sendo adicionado:', node);
+								setTimeout(() => node.remove(), 100);
+							}
+						});
+					});
+				});
+				
+				observer.observe(document.body, {
+					childList: true,
+					subtree: true
+				});
+			}
+		</script>
 		<link
 			rel="stylesheet"
 			href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700&display=swap"
 		/>
 		<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+		<!-- Tailwind CSS via CDN temporário para testes -->
+		<script src="https://cdn.tailwindcss.com"></script>
+		<script>
+			tailwind.config = {
+				theme: {
+					extend: {
+						colors: {
+							primary: {
+								50: '#f0f9ff',
+								100: '#e0f2fe',
+								200: '#bae6fd',
+								300: '#7dd3fc',
+								400: '#38bdf8',
+								500: '#0ea5e9',
+								600: '#0284c7',
+								700: '#0369a1',
+								800: '#075985',
+								900: '#0c4a6e',
+								950: '#082f49'
+							},
+							secondary: {
+								50: '#f8fafc',
+								100: '#f1f5f9',
+								200: '#e2e8f0',
+								300: '#cbd5e1',
+								400: '#94a3b8',
+								500: '#64748b',
+								600: '#475569',
+								700: '#334155',
+								800: '#1e293b',
+								900: '#0f172a',
+								950: '#020617'
+							},
+							accent: {
+								50: '#fef2f2',
+								100: '#fee2e2',
+								200: '#fecaca',
+								300: '#fca5a5',
+								400: '#f87171',
+								500: '#ef4444',
+								600: '#dc2626',
+								700: '#b91c1c',
+								800: '#991b1b',
+								900: '#7f1d1d',
+								950: '#450a0a'
+							}
+						}
+					}
+				}
+			}
+		</script>
 
 		<link rel="apple-touch-icon" href="%PUBLIC_URL%/apple-touch-icon.png" />
 		<link rel="icon" href="%PUBLIC_URL%/favicon.ico" />
@@ -25,6 +126,58 @@
 	</head>
 	<body>
 		<noscript>You need to enable JavaScript to run this app.</noscript>
+		
+		<!-- Botão de emergência para fechar modais problemáticos -->
+		<button 
+			id="emergency-close" 
+			class="emergency-close-modal" 
+			onclick="closeAllModals()"
+			title="Fechar todos os modais"
+		>
+			✕ Fechar Modal
+		</button>
+		
 		<div id="root"></div>
+
+		<script>
+			// Função para fechar todos os modais abertos
+			function closeAllModals() {
+				// Fechar modais de imagem
+				const imageModals = document.querySelectorAll('.__react_modal_image__modal_container');
+				imageModals.forEach(modal => modal.remove());
+				
+				// Remover iframes problemáticos
+				const problematicIframes = document.querySelectorAll('iframe[style*="z-index: 2147483647"]');
+				problematicIframes.forEach(iframe => iframe.remove());
+				
+				// Fechar outros overlays
+				const overlays = document.querySelectorAll('[style*="position: fixed"][style*="z-index"]');
+				overlays.forEach(overlay => {
+					const zIndex = parseInt(overlay.style.zIndex);
+					if (zIndex > 10000) {
+						overlay.remove();
+					}
+				});
+				
+				// Ocultar botão de emergência
+				document.getElementById('emergency-close').style.display = 'none';
+				
+				console.log('Todos os modais foram fechados');
+			}
+
+			// Mostrar/ocultar botão de emergência baseado na presença de modais
+			function checkForModals() {
+				const hasModals = document.querySelector('.__react_modal_image__modal_container') ||
+								  document.querySelector('iframe[style*="z-index: 2147483647"]');
+				
+				const emergencyBtn = document.getElementById('emergency-close');
+				if (emergencyBtn) {
+					emergencyBtn.style.display = hasModals ? 'block' : 'none';
+				}
+			}
+
+			// Verificar modais periodicamente
+			setInterval(checkForModals, 1000);
+		</script>
 	</body>
 </html>

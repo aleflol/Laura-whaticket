@@ -1,32 +1,19 @@
 import React, { useContext, useState } from "react";
 import { useHistory } from "react-router-dom";
 
-import { makeStyles } from "@material-ui/core/styles";
-import { IconButton } from "@material-ui/core";
-import { MoreVert, Replay } from "@material-ui/icons";
+// Shadcn/UI Components
+import { Button } from "../ui/button";
+
+// Lucide React Icons
+import { MoreVertical, RotateCcw, Loader2 } from "lucide-react";
 
 import { i18n } from "../../translate/i18n";
 import api from "../../services/api";
 import TicketOptionsMenu from "../TicketOptionsMenu";
-import ButtonWithSpinner from "../ButtonWithSpinner";
 import toastError from "../../errors/toastError";
 import { AuthContext } from "../../context/Auth/AuthContext";
 
-const useStyles = makeStyles(theme => ({
-	actionButtons: {
-		marginRight: 6,
-		flex: "none",
-		alignSelf: "center",
-		marginLeft: "auto",
-		"& > *": {
-			marginRight: theme.spacing(1),
-			marginLeft: theme.spacing(1),
-		},
-	},
-}));
-
 const TicketActionButtons = ({ ticket }) => {
-	const classes = useStyles();
 	const history = useHistory();
 	const [anchorEl, setAnchorEl] = useState(null);
 	const [loading, setLoading] = useState(false);
@@ -62,39 +49,56 @@ const TicketActionButtons = ({ ticket }) => {
 	};
 
 	return (
-		<div className={classes.actionButtons}>
+		<div className="flex items-center space-x-2 ml-auto mr-2">
 			{ticket.status === "closed" && (
-				<ButtonWithSpinner
-					loading={loading}
-					startIcon={<Replay />}
-					size="small"
+				<Button
+					variant="outline"
+					size="sm"
+					disabled={loading}
 					onClick={e => handleUpdateTicketStatus(e, "open", user?.id)}
+					className="border-[#DDDDDD] text-[#00142a] hover:bg-[#F9F9F9] rounded-[100px]"
 				>
+					{loading ? (
+						<Loader2 className="h-4 w-4 mr-2 animate-spin" />
+					) : (
+						<RotateCcw className="h-4 w-4 mr-2" />
+					)}
 					{i18n.t("messagesList.header.buttons.reopen")}
-				</ButtonWithSpinner>
+				</Button>
 			)}
 			{ticket.status === "open" && (
 				<>
-					<ButtonWithSpinner
-						loading={loading}
-						startIcon={<Replay />}
-						size="small"
+					<Button
+						variant="outline"
+						size="sm"
+						disabled={loading}
 						onClick={e => handleUpdateTicketStatus(e, "pending", null)}
+						className="border-[#DDDDDD] text-[#00142a] hover:bg-[#F9F9F9] rounded-[100px]"
 					>
+						{loading ? (
+							<Loader2 className="h-4 w-4 mr-2 animate-spin" />
+						) : (
+							<RotateCcw className="h-4 w-4 mr-2" />
+						)}
 						{i18n.t("messagesList.header.buttons.return")}
-					</ButtonWithSpinner>
-					<ButtonWithSpinner
-						loading={loading}
-						size="small"
-						variant="contained"
-						color="primary"
+					</Button>
+					<Button
+						size="sm"
+						disabled={loading}
 						onClick={e => handleUpdateTicketStatus(e, "closed", user?.id)}
+						className="bg-[#00142a] hover:bg-[#001020] text-white rounded-[100px]"
 					>
+						{loading && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
 						{i18n.t("messagesList.header.buttons.resolve")}
-					</ButtonWithSpinner>
-					<IconButton onClick={handleOpenTicketOptionsMenu}>
-						<MoreVert />
-					</IconButton>
+					</Button>
+					<Button
+						variant="ghost"
+						size="sm"
+						onClick={handleOpenTicketOptionsMenu}
+						className="h-8 w-8 p-0 hover:bg-[#F9F9F9] rounded-full"
+					>
+						<MoreVertical className="h-4 w-4 text-[#5E5E5E]" />
+					</Button>
 					<TicketOptionsMenu
 						ticket={ticket}
 						anchorEl={anchorEl}
@@ -104,15 +108,15 @@ const TicketActionButtons = ({ ticket }) => {
 				</>
 			)}
 			{ticket.status === "pending" && (
-				<ButtonWithSpinner
-					loading={loading}
-					size="small"
-					variant="contained"
-					color="primary"
+				<Button
+					size="sm"
+					disabled={loading}
 					onClick={e => handleUpdateTicketStatus(e, "open", user?.id)}
+					className="bg-[#00142a] hover:bg-[#001020] text-white rounded-[100px]"
 				>
+					{loading && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
 					{i18n.t("messagesList.header.buttons.accept")}
-				</ButtonWithSpinner>
+				</Button>
 			)}
 		</div>
 	);

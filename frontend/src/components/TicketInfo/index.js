@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from "react";
 
-import { Avatar, CardHeader } from "@material-ui/core";
+// Shadcn/UI Components
+import { Avatar } from "../ui/avatar";
+import { CardHeader } from "../ui/card";
 
 import { i18n } from "../../translate/i18n";
 
@@ -31,15 +33,26 @@ const TicketInfo = ({ contact, ticket, onClick }) => {
 	}, [])
 
 	return (
-		<CardHeader
+		<div 
 			onClick={onClick}
-			style={{ cursor: "pointer" }}
-			titleTypographyProps={{ noWrap: true }}
-			subheaderTypographyProps={{ noWrap: true }}
-			avatar={<Avatar src={contact.profilePicUrl} alt="contact_image" />}
-			title={`${contactName} #${ticket.id}`}
-			subheader={ticket.user && `${userName}`}
-		/>
+			className="flex items-center space-x-4 p-6 cursor-pointer hover:bg-[#F9F9F9] transition-colors duration-200"
+		>
+			<Avatar 
+				src={contact.profilePicUrl} 
+				alt="contact_image"
+				fallback={contact.name?.charAt(0)}
+			/>
+			<div className="flex-1 min-w-0">
+				<h3 className="text-[#00142a] font-semibold text-sm truncate">
+					{contactName} #{ticket.id}
+				</h3>
+				{ticket.user && (
+					<p className="text-[#5E5E5E] text-xs truncate mt-1">
+						{userName}
+					</p>
+				)}
+			</div>
+		</div>
 	);
 };
 

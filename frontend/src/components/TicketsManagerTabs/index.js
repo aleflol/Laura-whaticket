@@ -1,104 +1,27 @@
 import React, { useContext, useEffect, useRef, useState } from "react";
 import { useHistory } from "react-router-dom";
 
-import { makeStyles } from "@material-ui/core/styles";
-import Paper from "@material-ui/core/Paper";
-import SearchIcon from "@material-ui/icons/Search";
-import InputBase from "@material-ui/core/InputBase";
-import Tabs from "@material-ui/core/Tabs";
-import Tab from "@material-ui/core/Tab";
-import Badge from "@material-ui/core/Badge";
-import MoveToInboxIcon from "@material-ui/icons/MoveToInbox";
-import CheckBoxIcon from "@material-ui/icons/CheckBox";
+import { Search, Headphones, Clock } from "lucide-react";
+import { Input } from "../ui/input";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "../ui/tabs";
+import { Card } from "../ui/card";
+import { Badge } from "../ui/badge";
+import { Button } from "../ui/button";
 
 import FormControlLabel from "@material-ui/core/FormControlLabel";
 import Switch from "@material-ui/core/Switch";
 
 import NewTicketModal from "../NewTicketModal";
 import TicketsList from "../TicketsListCustom";
-import TabPanel from "../TabPanel";
 
 import { i18n } from "../../translate/i18n";
 import { AuthContext } from "../../context/Auth/AuthContext";
 import { Can } from "../Can";
 import TicketsQueueSelect from "../TicketsQueueSelect";
-import { Button } from "@material-ui/core";
 import { TagsFilter } from "../TagsFilter";
 import { UsersFilter } from "../UsersFilter";
-import AlarmIcon from '@material-ui/icons/Alarm';
-import HeadsetMicIcon from '@material-ui/icons/HeadsetMic';
-
-const useStyles = makeStyles((theme) => ({
-  ticketsWrapper: {
-    position: "relative",
-    display: "flex",
-    height: "100%",
-    flexDirection: "column",
-    overflow: "hidden",
-    borderTopRightRadius: 0,
-    borderBottomRightRadius: 0,
-  },
-
-  tabsHeader: {
-    flex: "none",
-    backgroundColor: "#eee",
-  },
-
-  settingsIcon: {
-    alignSelf: "center",
-    marginLeft: "auto",
-    padding: 8,
-  },
-
-  tab: {
-    minWidth: 120,
-    width: 120,
-  },
-
-  ticketOptionsBox: {
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-    background: "#fafafa",
-    padding: theme.spacing(1),
-  },
-
-  serachInputWrapper: {
-    flex: 1,
-    background: "#fff",
-    display: "flex",
-    borderRadius: 40,
-    padding: 4,
-    marginRight: theme.spacing(1),
-  },
-
-  searchIcon: {
-    color: "grey",
-    marginLeft: 6,
-    marginRight: 6,
-    alignSelf: "center",
-  },
-
-  searchInput: {
-    flex: 1,
-    border: "none",
-    borderRadius: 30,
-  },
-
-  badge: {
-    right: "-2px",
-    position: "relative"
-  },
-  show: {
-    display: "block",
-  },
-  hide: {
-    display: "none !important",
-  },
-}));
 
 const TicketsManagerTabs = () => {
-  const classes = useStyles();
   const history = useHistory();
 
   const [searchParam, setSearchParam] = useState("");
@@ -149,14 +72,6 @@ const TicketsManagerTabs = () => {
     }, 500);
   };
 
-  const handleChangeTab = (e, newValue) => {
-    setTab(newValue);
-  };
-
-  const handleChangeTabOpen = (e, newValue) => {
-    setTabOpen(newValue);
-  };
-
   const applyPanelStyle = (status) => {
     if (tabOpen !== status) {
       return { width: 0, height: 0 };
@@ -181,60 +96,65 @@ const TicketsManagerTabs = () => {
   };
 
   return (
-    <Paper elevation={0} variant="outlined" className={classes.ticketsWrapper}>
+    <Card className="relative flex h-full flex-col overflow-hidden border-r-0 rounded-r-none" style={{ backgroundColor: '#F9F9F9', borderColor: '#DDDDDD' }}>
       <NewTicketModal
         modalOpen={newTicketModalOpen}
         onClose={(ticket) => {
           handleCloseOrOpenTicket(ticket);
         }}
       />
-      <Paper elevation={0} square className={classes.tabsHeader}>
-        <Tabs
-          value={tab}
-          onChange={handleChangeTab}
-          variant="fullWidth"
-          indicatorColor="primary"
-          textColor="primary"
-          aria-label="icon label tabs example"
-        >
-          <Tab
-            value={"open"}
-            icon={<MoveToInboxIcon />}
-            label={i18n.t("tickets.tabs.open.title")}
-            classes={{ root: classes.tab }}
-          />
-          <Tab
-            value={"closed"}
-            icon={<CheckBoxIcon />}
-            label={i18n.t("tickets.tabs.closed.title")}
-            classes={{ root: classes.tab }}
-          />
-          <Tab
-            value={"search"}
-            icon={<SearchIcon />}
-            label={i18n.t("tickets.tabs.search.title")}
-            classes={{ root: classes.tab }}
-          />
+      
+      <div className="flex-none" style={{ backgroundColor: '#F9F9F9' }}>
+        <Tabs value={tab} onValueChange={setTab}>
+          <TabsList className="grid w-full grid-cols-3 bg-white" style={{ borderColor: '#DDDDDD' }}>
+            <TabsTrigger 
+              value="open" 
+              className="flex items-center gap-2 min-w-[120px] data-[state=active]:bg-[#00142a] data-[state=active]:text-white hover:bg-gray-100"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                <path d="m19 12-7-6v5H5v2h7v5l7-6z"/>
+              </svg>
+              {i18n.t("tickets.tabs.open.title")}
+            </TabsTrigger>
+            <TabsTrigger 
+              value="closed" 
+              className="flex items-center gap-2 min-w-[120px] data-[state=active]:bg-[#00142a] data-[state=active]:text-white hover:bg-gray-100"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+              </svg>
+              {i18n.t("tickets.tabs.closed.title")}
+            </TabsTrigger>
+            <TabsTrigger 
+              value="search" 
+              className="flex items-center gap-2 min-w-[120px] data-[state=active]:bg-[#00142a] data-[state=active]:text-white hover:bg-gray-100"
+            >
+              <Search size={16} />
+              {i18n.t("tickets.tabs.search.title")}
+            </TabsTrigger>
+          </TabsList>
         </Tabs>
-      </Paper>
-      <Paper square elevation={0} className={classes.ticketOptionsBox}>
+      </div>
+
+      <div className="flex justify-between items-center p-3" style={{ backgroundColor: '#F9F9F9', borderBottom: '1px solid #DDDDDD' }}>
         {tab === "search" ? (
-          <div className={classes.serachInputWrapper}>
-            <SearchIcon className={classes.searchIcon} />
-            <InputBase
-              className={classes.searchInput}
-              inputRef={searchInputRef}
+          <div className="flex-1 bg-white flex items-center rounded-full p-1 mr-3" style={{ borderColor: '#DDDDDD', border: '1px solid' }}>
+            <Search className="ml-3 mr-2 text-gray-500" size={16} />
+            <Input
+              ref={searchInputRef}
               placeholder={i18n.t("tickets.search.placeholder")}
               type="search"
               onChange={handleSearch}
+              className="flex-1 border-none bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0"
             />
           </div>
         ) : (
           <>
             <Button
-              variant="outlined"
-              style={{ backgroundColor: "#38a0d6", color: "#ffffff" }}
+              variant="outline"
               onClick={() => setNewTicketModalOpen(true)}
+              className="rounded-[100px] border-[#00142a] text-[#00142a] hover:bg-[#00142a] hover:text-white transition-colors"
+              style={{ backgroundColor: "#38a0d6", color: "#ffffff", borderColor: "#38a0d6", borderRadius: "100px" }}
             >
               {i18n.t("ticketsManager.buttons.newTicket")}
             </Button>
@@ -267,93 +187,110 @@ const TicketsManagerTabs = () => {
           userQueues={user?.queues}
           onChange={(values) => setSelectedQueueIds(values)}
         />
-      </Paper>
-      <TabPanel value={tab} name="open" className={classes.ticketsWrapper}>
-        <Tabs
-          value={tabOpen}
-          onChange={handleChangeTabOpen}
-          indicatorColor="primary"
-          textColor="primary"
-          variant="fullWidth"
-        >
-          <Tab
-            label={
-              <Badge
-                className={classes.badge}
-                badgeContent={openCount}
-                color="primary"
-              >
-                <div style={{ textAlign: "center", display: "flex", alignItems: "center" }}>
-                  <HeadsetMicIcon style={{ fontSize: "22px", marginRight: "5px" }} />  {i18n.t("ticketsList.assignedHeader")}
-                </div>
-              </Badge>
-            }
-            value={"open"}
-          />
-          <Tab
-            label={
-              <Badge
-                className={classes.badge}
-                badgeContent={pendingCount}
-                color="secondary"
-              >
-                <div style={{ textAlign: "center", display: "flex", alignItems: "center" }}>
-                  <AlarmIcon style={{ fontSize: "22px", marginRight: "5px" }} /> {i18n.t("ticketsList.pendingHeader")}
-                </div>
-              </Badge>
-            }
-            value={"pending"}
-          />
-        </Tabs>
-        <Paper className={classes.ticketsWrapper}>
-          <TicketsList
-            status="open"
-            showAll={showAllTickets}
-            selectedQueueIds={selectedQueueIds}
-            updateCount={(val) => setOpenCount(val)}
-            style={applyPanelStyle("open")}
-          />
-          <TicketsList
-            status="pending"
-            selectedQueueIds={selectedQueueIds}
-            updateCount={(val) => setPendingCount(val)}
-            style={applyPanelStyle("pending")}
-          />
-        </Paper>
-      </TabPanel>
-      <TabPanel value={tab} name="closed" className={classes.ticketsWrapper}>
-        <TicketsList
-          status="closed"
-          showAll={true}
-          selectedQueueIds={selectedQueueIds}
-        />
-      </TabPanel>
-      <TabPanel value={tab} name="search" className={classes.ticketsWrapper}>
-        <TagsFilter onFiltered={handleSelectedTags} />
-        {profile === "admin" && (
-          <>
-            <UsersFilter onFiltered={handleSelectedUsers} />
+      </div>
+
+      <Tabs value={tab} onValueChange={setTab}>
+        <TabsContent value="open" className="flex-1 overflow-hidden">
+          <div className="h-full flex flex-col">
+            <Tabs value={tabOpen} onValueChange={setTabOpen}>
+              <TabsList className="grid w-full grid-cols-2 bg-white mb-2" style={{ borderColor: '#DDDDDD' }}>
+                <TabsTrigger 
+                  value="open" 
+                  className="flex items-center gap-2 data-[state=active]:bg-[#00142a] data-[state=active]:text-white hover:bg-gray-100"
+                >
+                  <div className="flex items-center gap-2">
+                    <Headphones size={16} />
+                    <span>{i18n.t("ticketsList.assignedHeader")}</span>
+                    {openCount > 0 && (
+                      <Badge 
+                        variant="default" 
+                        className="ml-1 bg-[#00142a] text-white"
+                      >
+                        {openCount}
+                      </Badge>
+                    )}
+                  </div>
+                </TabsTrigger>
+                <TabsTrigger 
+                  value="pending" 
+                  className="flex items-center gap-2 data-[state=active]:bg-[#00142a] data-[state=active]:text-white hover:bg-gray-100"
+                >
+                  <div className="flex items-center gap-2">
+                    <Clock size={16} />
+                    <span>{i18n.t("ticketsList.pendingHeader")}</span>
+                    {pendingCount > 0 && (
+                      <Badge 
+                        variant="secondary" 
+                        className="ml-1"
+                      >
+                        {pendingCount}
+                      </Badge>
+                    )}
+                  </div>
+                </TabsTrigger>
+              </TabsList>
+              
+              <TabsContent value="open" className="flex-1">
+                <TicketsList
+                  status="open"
+                  showAll={showAllTickets}
+                  selectedQueueIds={selectedQueueIds}
+                  updateCount={(val) => setOpenCount(val)}
+                  style={applyPanelStyle("open")}
+                />
+              </TabsContent>
+              
+              <TabsContent value="pending" className="flex-1">
+                <TicketsList
+                  status="pending"
+                  selectedQueueIds={selectedQueueIds}
+                  updateCount={(val) => setPendingCount(val)}
+                  style={applyPanelStyle("pending")}
+                />
+              </TabsContent>
+            </Tabs>
+          </div>
+        </TabsContent>
+        
+        <TabsContent value="closed" className="flex-1 overflow-hidden">
+          <div className="h-full">
             <TicketsList
-              searchParam={searchParam}
+              status="closed"
               showAll={true}
-              tags={selectedTags}
-              users={selectedUsers}
               selectedQueueIds={selectedQueueIds}
             />
-          </>
-        )}
+          </div>
+        </TabsContent>
+        
+        <TabsContent value="search" className="flex-1 overflow-hidden">
+          <div className="h-full flex flex-col gap-2">
+            <TagsFilter onFiltered={handleSelectedTags} />
+            {profile === "admin" && (
+              <>
+                <UsersFilter onFiltered={handleSelectedUsers} />
+                <TicketsList
+                  searchParam={searchParam}
+                  showAll={true}
+                  tags={selectedTags}
+                  users={selectedUsers}
+                  selectedQueueIds={selectedQueueIds}
+                />
+              </>
+            )}
 
-        {profile === "user" && (
-          <TicketsList
-            searchParam={searchParam}
-            showAll={false}
-            tags={selectedTags}
-            users={selectedUsers}
-            selectedQueueIds={selectedQueueIds}
-          />
-        )}
-      </TabPanel>
-    </Paper>
+            {profile === "user" && (
+              <TicketsList
+                searchParam={searchParam}
+                showAll={false}
+                tags={selectedTags}
+                users={selectedUsers}
+                selectedQueueIds={selectedQueueIds}
+              />
+            )}
+          </div>
+        </TabsContent>
+      </Tabs>
+    </Card>
   );
 };
 

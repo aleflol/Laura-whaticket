@@ -2,9 +2,9 @@ import React, { useState, useEffect, useContext } from "react";
 import { useParams, useHistory } from "react-router-dom";
 
 import { toast } from "react-toastify";
-import clsx from "clsx";
+import { cn } from "../../lib/utils";
 
-import { Paper, makeStyles } from "@material-ui/core";
+import { Card } from "../ui/card";
 
 import ContactDrawer from "../ContactDrawer";
 import MessageInput from "../MessageInputCustom/";
@@ -21,45 +21,9 @@ import { socketConnection } from "../../services/socket";
 
 const drawerWidth = 320;
 
-const useStyles = makeStyles((theme) => ({
-  root: {
-    display: "flex",
-    height: "100%",
-    position: "relative",
-    overflow: "hidden",
-  },
-
-  mainWrapper: {
-    flex: 1,
-    height: "100%",
-    display: "flex",
-    flexDirection: "column",
-    overflow: "hidden",
-    borderTopLeftRadius: 0,
-    borderBottomLeftRadius: 0,
-    borderLeft: "0",
-    marginRight: -drawerWidth,
-    transition: theme.transitions.create("margin", {
-      easing: theme.transitions.easing.sharp,
-      duration: theme.transitions.duration.leavingScreen,
-    }),
-  },
-
-  mainWrapperShift: {
-    borderTopRightRadius: 0,
-    borderBottomRightRadius: 0,
-    transition: theme.transitions.create("margin", {
-      easing: theme.transitions.easing.easeOut,
-      duration: theme.transitions.duration.enteringScreen,
-    }),
-    marginRight: 0,
-  },
-}));
-
 const Ticket = () => {
   const { ticketId } = useParams();
   const history = useHistory();
-  const classes = useStyles();
 
   // const { user } = useContext(AuthContext);
 
@@ -165,23 +129,27 @@ const Ticket = () => {
     setTags(tagsValue)
   }
   return (
-    <div className={classes.root} id="drawer-container">
-      <Paper
-        variant="outlined"
-        elevation={0}
-        className={clsx(classes.mainWrapper, {
-          [classes.mainWrapperShift]: drawerOpen,
-        })}
+    <div className="flex h-full relative overflow-hidden" id="drawer-container">
+      <Card 
+        className={cn(
+          "flex-1 h-full flex flex-col overflow-hidden border-l-0 rounded-l-none transition-all duration-300 ease-in-out",
+          drawerOpen ? "mr-0 rounded-r-none" : `-mr-[${drawerWidth}px]`
+        )}
+        style={{ 
+          backgroundColor: '#F9F9F9', 
+          borderColor: '#DDDDDD',
+          marginRight: drawerOpen ? 0 : -drawerWidth 
+        }}
       >
         <TicketHeader loading={loading}>
           {renderTicketInfo()}
-          <TicketActionButtons ticket={ticket}  onTicketUpdate={handleTicketUpdateTags}/>
+          <TicketActionButtons ticket={ticket} onTicketUpdate={handleTicketUpdateTags}/>
         </TicketHeader>
-        <Paper>
+        <Card className="border-x-0 rounded-none" style={{ backgroundColor: '#F9F9F9', borderColor: '#DDDDDD' }}>
           <TagsContainer ticket={ticket} dataTags={tags} />
-        </Paper>
+        </Card>
         <ReplyMessageProvider>{renderMessagesList()}</ReplyMessageProvider>
-      </Paper>
+      </Card>
       <ContactDrawer
         open={drawerOpen}
         handleDrawerClose={handleDrawerClose}

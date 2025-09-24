@@ -7,36 +7,51 @@ import React, {
 } from "react";
 import { toast } from "react-toastify";
 
-import { makeStyles } from "@material-ui/core/styles";
-import Paper from "@material-ui/core/Paper";
-import Button from "@material-ui/core/Button";
-import Table from "@material-ui/core/Table";
-import TableBody from "@material-ui/core/TableBody";
-import TableCell from "@material-ui/core/TableCell";
-import TableHead from "@material-ui/core/TableHead";
-import TableRow from "@material-ui/core/TableRow";
-import IconButton from "@material-ui/core/IconButton";
-import SearchIcon from "@material-ui/icons/Search";
-import TextField from "@material-ui/core/TextField";
-import InputAdornment from "@material-ui/core/InputAdornment";
+// Shadcn/UI Components
+import { Button } from "../../components/ui/button";
+import { Input } from "../../components/ui/input";
 
-import DeleteOutlineIcon from "@material-ui/icons/DeleteOutline";
-import EditIcon from "@material-ui/icons/Edit";
+// Lucide React Icons
+import { Search, Edit, Trash2, Plus } from "lucide-react";
 
+// Componentes locais
 import MainContainer from "../../components/MainContainer";
 import MainHeader from "../../components/MainHeader";
 import MainHeaderButtonsWrapper from "../../components/MainHeaderButtonsWrapper";
 import Title from "../../components/Title";
-
-import api from "../../services/api";
-import { i18n } from "../../translate/i18n";
 import TableRowSkeleton from "../../components/TableRowSkeleton";
 import TagModal from "../../components/TagModal";
 import ConfirmationModal from "../../components/ConfirmationModal";
-import toastError from "../../errors/toastError";
-import { Chip } from "@material-ui/core";
-import { socketConnection } from "../../services/socket";
+
+// Context e Services
 import { AuthContext } from "../../context/Auth/AuthContext";
+import { socketConnection } from "../../services/socket";
+import api from "../../services/api";
+import { i18n } from "../../translate/i18n";
+import toastError from "../../errors/toastError";
+
+// Componente Tag personalizado
+const TagBadge = ({ name, color }) => (
+  <span
+    style={{
+      display: 'inline-flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      padding: '6px 16px',
+      backgroundColor: color || '#1976d2',
+      color: '#FFFFFF',
+      textShadow: '1px 1px 1px rgba(0,0,0,0.8)',
+      borderRadius: '100px',
+      fontSize: '12px',
+      fontWeight: '500',
+      fontFamily: 'Inter, sans-serif',
+      border: 'none',
+      whiteSpace: 'nowrap'
+    }}
+  >
+    {name}
+  </span>
+);
 
 const reducer = (state, action) => {
   if (action.type === "LOAD_TAGS") {
@@ -82,18 +97,7 @@ const reducer = (state, action) => {
   }
 };
 
-const useStyles = makeStyles((theme) => ({
-  mainPaper: {
-    flex: 1,
-    padding: theme.spacing(1),
-    overflowY: "scroll",
-    ...theme.scrollbarStyles,
-  },
-}));
-
 const Tags = () => {
-  const classes = useStyles();
-
   const { user } = useContext(AuthContext);
 
   const [loading, setLoading] = useState(false);
@@ -217,84 +221,160 @@ const Tags = () => {
       <MainHeader>
         <Title>{i18n.t("tags.title")}</Title>
         <MainHeaderButtonsWrapper>
-          <TextField
-            placeholder={i18n.t("contacts.searchPlaceholder")}
-            type="search"
-            value={searchParam}
-            onChange={handleSearch}
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position="start">
-                  <SearchIcon style={{ color: "gray" }} />
-                </InputAdornment>
-              ),
-            }}
-          />
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4" style={{ color: '#5E5E5E' }} />
+            <Input
+              placeholder={i18n.t("contacts.searchPlaceholder")}
+              type="search"
+              value={searchParam}
+              onChange={handleSearch}
+              className="pl-10"
+              style={{
+                borderColor: '#DDDDDD',
+                borderRadius: '100px',
+                height: '40px',
+                fontSize: '14px',
+                backgroundColor: '#FFFFFF',
+                fontFamily: 'Inter, sans-serif'
+              }}
+            />
+          </div>
           <Button
-            variant="contained"
-            color="primary"
             onClick={handleOpenTagModal}
+            className="h-10 px-6"
+            style={{
+              backgroundColor: '#00142a',
+              color: '#FFFFFF',
+              borderRadius: '100px',
+              fontSize: '14px',
+              fontWeight: '500',
+              fontFamily: 'Inter, sans-serif'
+            }}
           >
+            <Plus className="h-4 w-4 mr-2" />
             {i18n.t("tags.buttons.add")}
           </Button>
         </MainHeaderButtonsWrapper>
       </MainHeader>
-      <Paper
-        className={classes.mainPaper}
-        variant="outlined"
+      <div 
+        className="flex-1 overflow-y-auto p-4"
+        style={{
+          backgroundColor: '#FFFFFF',
+          border: '1px solid #DDDDDD',
+          borderRadius: '12px',
+          scrollbarWidth: 'thin',
+          scrollbarColor: '#DDDDDD transparent'
+        }}
         onScroll={handleScroll}
       >
-        <Table size="small">
-          <TableHead>
-            <TableRow>
-              <TableCell align="center">{i18n.t("tags.table.name")}</TableCell>
-              <TableCell align="center">
-                {i18n.t("tags.table.tickets")}
-              </TableCell>
-              <TableCell align="center">
-                {i18n.t("tags.table.actions")}
-              </TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            <>
-              {tags.map((tag) => (
-                <TableRow key={tag.id}>
-                  <TableCell align="center">
-                    <Chip
-                      variant="outlined"
-                      style={{
-                        backgroundColor: tag.color,
-                        textShadow: "1px 1px 1px #000",
-                        color: "white",
-                      }}
-                      label={tag.name}
-                      size="small"
-                    />
-                  </TableCell>
-                  <TableCell align="center">{tag.ticketsCount}</TableCell>
-                  <TableCell align="center">
-                    <IconButton size="small" onClick={() => handleEditTag(tag)}>
-                      <EditIcon />
-                    </IconButton>
+        {/* Header da Tabela */}
+        <div className="grid grid-cols-3 gap-4 p-4 mb-4" style={{ backgroundColor: '#F9F9F9', borderRadius: '12px', border: '1px solid #DDDDDD' }}>
+          <div className="text-center font-semibold" style={{ color: '#1E1E1E', fontSize: '14px', fontFamily: 'Inter, sans-serif' }}>
+            {i18n.t("tags.table.name")}
+          </div>
+          <div className="text-center font-semibold" style={{ color: '#1E1E1E', fontSize: '14px', fontFamily: 'Inter, sans-serif' }}>
+            {i18n.t("tags.table.tickets")}
+          </div>
+          <div className="text-center font-semibold" style={{ color: '#1E1E1E', fontSize: '14px', fontFamily: 'Inter, sans-serif' }}>
+            {i18n.t("tags.table.actions")}
+          </div>
+        </div>
 
-                    <IconButton
-                      size="small"
-                      onClick={(e) => {
-                        setConfirmModalOpen(true);
-                        setDeletingTag(tag);
-                      }}
-                    >
-                      <DeleteOutlineIcon />
-                    </IconButton>
-                  </TableCell>
-                </TableRow>
-              ))}
-              {loading && <TableRowSkeleton columns={4} />}
-            </>
-          </TableBody>
-        </Table>
-      </Paper>
+        {/* Corpo da Tabela */}
+        <div className="space-y-3">
+          {tags.map((tag) => (
+            <div 
+              key={tag.id} 
+              className="grid grid-cols-3 gap-4 p-4 hover:bg-gray-50 transition-all duration-200"
+              style={{
+                border: '1px solid #DDDDDD',
+                borderRadius: '12px',
+                backgroundColor: '#FFFFFF',
+                boxShadow: '0 1px 2px rgba(0, 0, 0, 0.05)'
+              }}
+            >
+              <div className="flex justify-center items-center">
+                <TagBadge name={tag.name} color={tag.color} />
+              </div>
+              <div className="flex justify-center items-center">
+                <span style={{ 
+                  color: '#1E1E1E', 
+                  fontSize: '14px', 
+                  fontWeight: '500',
+                  fontFamily: 'Inter, sans-serif'
+                }}>
+                  {tag.ticketsCount}
+                </span>
+              </div>
+              <div className="flex items-center justify-center gap-3">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="h-10 w-10 p-0 hover:bg-blue-50 transition-colors duration-200"
+                  onClick={() => handleEditTag(tag)}
+                  style={{
+                    borderRadius: '100px',
+                    border: '1px solid transparent'
+                  }}
+                >
+                  <Edit className="h-5 w-5" style={{ color: '#00142a' }} />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="h-10 w-10 p-0 hover:bg-red-50 transition-colors duration-200"
+                  onClick={(e) => {
+                    setConfirmModalOpen(true);
+                    setDeletingTag(tag);
+                  }}
+                  style={{
+                    borderRadius: '100px',
+                    border: '1px solid transparent'
+                  }}
+                >
+                  <Trash2 className="h-5 w-5" style={{ color: '#DC2626' }} />
+                </Button>
+              </div>
+            </div>
+          ))}
+          
+          {/* Loading skeleton */}
+          {loading && <TableRowSkeleton columns={3} />}
+          
+          {/* Estado vazio */}
+          {!loading && tags.length === 0 && (
+            <div className="flex flex-col items-center justify-center py-12 text-center">
+              <div 
+                className="p-4 mb-4" 
+                style={{ 
+                  backgroundColor: '#F9F9F9', 
+                  borderRadius: '100px' 
+                }}
+              >
+                <Search className="h-8 w-8" style={{ color: '#9CA3AF' }} />
+              </div>
+              <h3 
+                className="text-lg font-medium mb-2" 
+                style={{ 
+                  color: '#1E1E1E',
+                  fontFamily: 'Inter, sans-serif'
+                }}
+              >
+                Nenhuma tag encontrada
+              </h3>
+              <p 
+                className="text-sm" 
+                style={{ 
+                  color: '#5E5E5E',
+                  fontFamily: 'Inter, sans-serif'
+                }}
+              >
+                {searchParam ? 'Tente outro termo de busca' : 'Comece criando sua primeira tag'}
+              </p>
+            </div>
+          )}
+        </div>
+      </div>
     </MainContainer>
   );
 };

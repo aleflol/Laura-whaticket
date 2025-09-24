@@ -5,13 +5,12 @@ import makeWASocket, {
   WASocket,
   fetchLatestBaileysVersion,
   isJidBroadcast,
-  makeCacheableSignalKeyStore,
-} from "@whiskeysockets/baileys";
+} from "baileys";
 import P from "pino";
 
 import Whatsapp from "../models/Whatsapp";
 import { logger } from "../utils/logger";
-import MAIN_LOGGER from "@whiskeysockets/baileys/lib/Utils/logger";
+import MAIN_LOGGER from "baileys/lib/Utils/logger";
 import { useMultiFileAuthState } from "../helpers/useMultiFileAuthState";
 import { Boom } from "@hapi/boom";
 import AppError from "../errors/AppError";
@@ -88,33 +87,15 @@ export const initWASocket = async (whatsapp: Whatsapp): Promise<Session> => {
           printQRInTerminal: false,
           auth: {
             creds: state.creds,
-            keys: makeCacheableSignalKeyStore(state.keys, logger),
+            keys: state.keys,
           },
           version,
           shouldIgnoreJid: jid => isJidBroadcast(jid),
-          patchMessageBeforeSending: (message) => {
-            const requiresPatch = !!(
-              message.buttonsMessage
-              || message.templateMessage
-              || message.listMessage
-            );
-            if (requiresPatch) {
-              message = {
-                viewOnceMessageV2: {
-                  message: {
-                    messageContextInfo: {
-                      deviceListMetadataVersion: 2,
-                      deviceListMetadata: {},
-                    },
-                    ...message,
-                  },
-                },
-              };
-            }
-
-            return message;
+          getMessage: async key => {
+            return {
+              conversation: "Mensagem não encontrada"
+            };
           }
-
         });
 
 
@@ -143,10 +124,14 @@ export const initWASocket = async (whatsapp: Whatsapp): Promise<Session> => {
                 DisconnectReason.loggedOut
               ) {
                 removeWbot(id, false);
-                setTimeout(
-                  () => StartWhatsAppSession(whatsapp, whatsapp.companyId),
-                  2000
-                );
+                // Verificar se a sessão não foi desabilitada antes de reconectar
+                const currentWhatsapp = await Whatsapp.findByPk(whatsapp.id);
+                if (currentWhatsapp && currentWhatsapp.status !== 'DISABLED') {
+                  setTimeout(
+                    () => StartWhatsAppSession(whatsapp, whatsapp.companyId),
+                    2000
+                  );
+                }
               } else {
                 await whatsapp.update({ status: "PENDING", session: "" });
                 await DeleteBaileysService(whatsapp.id);
@@ -156,10 +141,14 @@ export const initWASocket = async (whatsapp: Whatsapp): Promise<Session> => {
                   session: whatsapp
                 });
                 removeWbot(id, false);
-                setTimeout(
-                  () => StartWhatsAppSession(whatsapp, whatsapp.companyId),
-                  2000
-                );
+                // Verificar se a sessão não foi desabilitada antes de reconectar
+                const currentWhatsapp = await Whatsapp.findByPk(whatsapp.id);
+                if (currentWhatsapp && currentWhatsapp.status !== 'DISABLED') {
+                  setTimeout(
+                    () => StartWhatsAppSession(whatsapp, whatsapp.companyId),
+                    2000
+                  );
+                }
               }
             }
 

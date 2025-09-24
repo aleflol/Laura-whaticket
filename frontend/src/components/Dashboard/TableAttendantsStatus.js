@@ -1,65 +1,64 @@
 import React from "react";
-
-import Paper from "@material-ui/core/Paper";
-import Table from '@material-ui/core/Table';
-import TableBody from '@material-ui/core/TableBody';
-import TableCell from '@material-ui/core/TableCell';
-import TableContainer from '@material-ui/core/TableContainer';
-import TableHead from '@material-ui/core/TableHead';
-import TableRow from '@material-ui/core/TableRow';
-import Skeleton from "@material-ui/lab/Skeleton";
-
-import { makeStyles } from "@material-ui/core/styles";
-import { green, red } from '@material-ui/core/colors';
-
-import CheckCircleIcon from '@material-ui/icons/CheckCircle';
-import ErrorIcon from '@material-ui/icons/Error';
+import { Skeleton } from "../ui/skeleton";
+import { Rating } from "../ui/rating";
+import Icon from "../Icon";
 import moment from 'moment';
-
-import Rating from '@material-ui/lab/Rating';
-
-const useStyles = makeStyles(theme => ({
-	on: {
-		color: green[600],
-		fontSize: '20px'
-	},
-	off: {
-		color: red[600],
-		fontSize: '20px'
-	},
-    pointer: {
-        cursor: "pointer"
-    }
-}));
 
 export function RatingBox ({ rating }) {
     const ratingTrunc = rating === null ? 0 : Math.trunc(rating);
-    return <Rating
-        defaultValue={ratingTrunc}
-        max={3}
-        readOnly
-    />
+    return (
+        <Rating
+            value={ratingTrunc}
+            max={3}
+            readOnly
+            size="sm"
+        />
+    );
 }
 
 export default function TableAttendantsStatus(props) {
-    const { loading, attendants } = props
-	const classes = useStyles();
+    const { loading, attendants } = props;
 
     function renderList () {
         return attendants.map((a, k) => (
-            <TableRow key={k}>
-                <TableCell>{a.name}</TableCell>
-                <TableCell align="center" title="1 - Insatisfeito, 2 - Satisfeito, 3 - Muito Satisfeito" className={classes.pointer}>
-                    <RatingBox rating={a.rating} />
-                </TableCell>
-                <TableCell align="center">{formatTime(a.avgSupportTime, 2)}</TableCell>
-                <TableCell align="center">
-                    { a.online ?
-                        <CheckCircleIcon className={classes.on} />
-                        : <ErrorIcon className={classes.off} />
-                    }
-                </TableCell>
-            </TableRow>
+            <tr key={k} className="hover:bg-gray-50 transition-colors duration-150" style={{ borderBottom: '1px solid #F0F0F0' }}>
+                {/* Nome */}
+                <td className="px-6 py-4 text-base font-medium" style={{ color: '#1E1E1E' }}>
+                    {a.name}
+                </td>
+                
+                {/* Avaliações */}
+                <td className="px-6 py-4 text-center">
+                    <div 
+                        className="inline-flex items-center justify-center cursor-pointer" 
+                        title="1 - Insatisfeito, 2 - Satisfeito, 3 - Muito Satisfeito"
+                    >
+                        <RatingBox rating={a.rating} />
+                    </div>
+                </td>
+                
+                {/* Tempo Médio de Atendimento */}
+                <td className="px-6 py-4 text-center text-base font-medium" style={{ color: '#5E5E5E' }}>
+                    {formatTime(a.avgSupportTime, 2)}
+                </td>
+                
+                {/* Status Online */}
+                <td className="px-6 py-4 text-center">
+                    <div className="inline-flex items-center justify-center">
+                        { a.online ? (
+                            <div className="flex items-center space-x-2">
+                                <Icon name="check-circle" className="w-5 h-5" style={{ filter: 'invert(49%) sepia(28%) saturate(3777%) hue-rotate(97deg) brightness(89%) contrast(89%)' }} />
+                                <span className="text-sm font-medium" style={{ color: '#22C55E' }}>Online</span>
+                            </div>
+                        ) : (
+                            <div className="flex items-center space-x-2">
+                                <Icon name="alert-circle" className="w-5 h-5" style={{ filter: 'invert(39%) sepia(92%) saturate(2706%) hue-rotate(348deg) brightness(95%) contrast(98%)' }} />
+                                <span className="text-sm font-medium" style={{ color: '#EF4444' }}>Offline</span>
+                            </div>
+                        )}
+                    </div>
+                </td>
+            </tr>
         ))
     }
 
@@ -67,38 +66,52 @@ export default function TableAttendantsStatus(props) {
 		return moment().startOf('day').add(minutes, 'minutes').format('HH[h] mm[m]');
 	}
 
-    return ( !loading ?
-        <TableContainer component={Paper}>
-            <Table>
-                <TableHead>
-                    <TableRow>
-                        <TableCell>Nome</TableCell>
-                        <TableCell align="center">Avaliações</TableCell>
-                        <TableCell align="center">T.M. de Atendimento</TableCell>
-                        <TableCell align="center">Status (Atual)</TableCell>
-                    </TableRow>
-                </TableHead>
-                <TableBody>
-                    { renderList() }
-                    {/* <TableRow>
-                        <TableCell>Nome 4</TableCell>
-                        <TableCell align="center">10</TableCell>
-                        <TableCell align="center">10 minutos</TableCell>
-                        <TableCell align="center">
-                            <CheckCircleIcon className={classes.off} />
-                        </TableCell>
-                    </TableRow>
-                    <TableRow>
-                        <TableCell>Nome 5</TableCell>
-                        <TableCell align="center">10</TableCell>
-                        <TableCell align="center">10 minutos</TableCell>
-                        <TableCell align="center">
-                            <CheckCircleIcon className={classes.on} />
-                        </TableCell>
-                    </TableRow> */}
-                </TableBody>
-            </Table>
-        </TableContainer>
-        : <Skeleton variant="rect" height={150} />
-    )
+    return ( !loading ? (
+        <div className="bg-white rounded-xl shadow-sm overflow-hidden" style={{ border: '1px solid #DDDDDD' }}>
+            {/* Header */}
+            <div className="px-6 py-4 border-b" style={{ backgroundColor: '#F9F9F9', borderColor: '#DDDDDD' }}>
+                <h3 className="text-lg font-semibold" style={{ color: '#1E1E1E' }}>
+                    Status dos Atendentes
+                </h3>
+            </div>
+            
+            {/* Table */}
+            <div className="overflow-x-auto">
+                <table className="w-full">
+                    <thead style={{ backgroundColor: '#F9F9F9' }}>
+                        <tr>
+                            <th className="px-6 py-3 text-left text-sm font-semibold uppercase tracking-wider" style={{ color: '#5E5E5E' }}>
+                                Nome
+                            </th>
+                            <th className="px-6 py-3 text-center text-sm font-semibold uppercase tracking-wider" style={{ color: '#5E5E5E' }}>
+                                Avaliações
+                            </th>
+                            <th className="px-6 py-3 text-center text-sm font-semibold uppercase tracking-wider" style={{ color: '#5E5E5E' }}>
+                                T.M. de Atendimento
+                            </th>
+                            <th className="px-6 py-3 text-center text-sm font-semibold uppercase tracking-wider" style={{ color: '#5E5E5E' }}>
+                                Status (Atual)
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody className="bg-white">
+                        { renderList() }
+                    </tbody>
+                </table>
+            </div>
+            
+            {/* Empty State */}
+            {attendants && attendants.length === 0 && (
+                <div className="px-6 py-12 text-center">
+                    <div className="text-base" style={{ color: '#5E5E5E' }}>
+                        Nenhum atendente encontrado
+                    </div>
+                </div>
+            )}
+        </div>
+    ) : (
+        <div className="bg-white rounded-xl shadow-sm overflow-hidden" style={{ border: '1px solid #DDDDDD' }}>
+            <Skeleton className="h-[200px]" />
+        </div>
+    ))
 }

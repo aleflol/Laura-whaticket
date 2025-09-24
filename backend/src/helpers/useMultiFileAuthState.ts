@@ -4,7 +4,7 @@ import {
   AuthenticationState,
   initAuthCreds,
   BufferJSON
-} from "@whiskeysockets/baileys";
+} from "baileys";
 import Whatsapp from "../models/Whatsapp";
 import { cacheLayer } from "../libs/cache";
 

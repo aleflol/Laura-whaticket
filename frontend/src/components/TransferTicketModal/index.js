@@ -1,26 +1,24 @@
 import React, { useState, useEffect } from "react";
 import { useHistory } from "react-router-dom";
 
-import Button from "@material-ui/core/Button";
-import TextField from "@material-ui/core/TextField";
-import Dialog from "@material-ui/core/Dialog";
+// Shadcn/UI Components
+import { Button } from "../ui/button";
+import { Input } from "../ui/input";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "../ui/dialog";
 
-import DialogActions from "@material-ui/core/DialogActions";
-import DialogContent from "@material-ui/core/DialogContent";
-import DialogTitle from "@material-ui/core/DialogTitle";
-import Autocomplete, {
-	createFilterOptions,
-} from "@material-ui/lab/Autocomplete";
-import CircularProgress from "@material-ui/core/CircularProgress";
+// Lucide React Icons
+import { Search, Users, Loader2 } from "lucide-react";
 
 import { i18n } from "../../translate/i18n";
 import api from "../../services/api";
-import ButtonWithSpinner from "../ButtonWithSpinner";
 import toastError from "../../errors/toastError";
 
-const filterOptions = createFilterOptions({
-	trim: true,
-});
+const filter = (options, searchTerm) => {
+	if (!searchTerm) return options;
+	return options.filter(option => 
+		option.name.toLowerCase().includes(searchTerm.toLowerCase())
+	);
+};
 
 const TransferTicketModal = ({ modalOpen, onClose, ticketid }) => {
 	const history = useHistory();
@@ -79,66 +77,109 @@ const TransferTicketModal = ({ modalOpen, onClose, ticketid }) => {
 	};
 
 	return (
-		<Dialog open={modalOpen} onClose={handleClose} maxWidth="lg" scroll="paper">
-			<form onSubmit={handleSaveTicket}>
-				<DialogTitle id="form-dialog-title">
-					{i18n.t("transferTicketModal.title")}
-				</DialogTitle>
-				<DialogContent dividers>
-					<Autocomplete
-						style={{ width: 300 }}
-						getOptionLabel={option => `${option.name}`}
-						onChange={(e, newValue) => {
-							setSelectedUser(newValue);
-						}}
-						options={options}
-						filterOptions={filterOptions}
-						freeSolo
-						autoHighlight
-						noOptionsText={i18n.t("transferTicketModal.noOptions")}
-						loading={loading}
-						renderInput={params => (
-							<TextField
-								{...params}
-								label={i18n.t("transferTicketModal.fieldLabel")}
-								variant="outlined"
-								required
-								autoFocus
-								onChange={e => setSearchParam(e.target.value)}
-								InputProps={{
-									...params.InputProps,
-									endAdornment: (
-										<React.Fragment>
-											{loading ? (
-												<CircularProgress color="inherit" size={20} />
-											) : null}
-											{params.InputProps.endAdornment}
-										</React.Fragment>
-									),
-								}}
-							/>
+		<Dialog open={modalOpen} onOpenChange={handleClose}>
+			<DialogContent className="max-w-full w-full h-full max-h-full p-0 m-0 rounded-none">
+				<DialogHeader className="p-6 pb-0">
+					<DialogTitle className="text-xl font-semibold text-[#00142a] flex items-center space-x-2">
+						<Users className="h-5 w-5" />
+						<span>{i18n.t("transferTicketModal.title")}</span>
+					</DialogTitle>
+				</DialogHeader>
+				
+				<form onSubmit={handleSaveTicket} className="space-y-6 px-6 flex-1 overflow-y-auto">{/* resto do conteúdo será mantido */}
+					<div className="space-y-4">
+						<div className="space-y-2">
+							<label className="text-sm font-medium text-[#00142a]">
+								{i18n.t("transferTicketModal.fieldLabel")}
+							</label>
+							<div className="relative">
+								<Search className="absolute left-3 top-3 h-4 w-4 text-[#5E5E5E]" />
+								<Input
+									placeholder="Digite o nome do usuário..."
+									value={searchParam}
+									onChange={(e) => setSearchParam(e.target.value)}
+									className="pl-10 h-12 border-[#DDDDDD] focus:border-[#00142a]"
+									style={{ borderRadius: "12px" }}
+									autoFocus
+									required
+								/>
+								{loading && (
+									<Loader2 className="absolute right-3 top-3 h-4 w-4 text-[#5E5E5E] animate-spin" />
+								)}
+							</div>
+						</div>
+						
+						{searchParam.length >= 3 && (
+							<div className="border border-[#DDDDDD] rounded-lg max-h-48 overflow-y-auto">
+								{filter(options, searchParam).map((user, index) => (
+									<div
+										key={index}
+										className={`p-3 hover:bg-gray-50 cursor-pointer border-b border-gray-100 last:border-b-0 ${
+											selectedUser?.id === user.id ? 'bg-blue-50 border-blue-200' : ''
+										}`}
+										onClick={() => setSelectedUser(user)}
+									>
+										<div className="flex items-center space-x-3">
+											<div className="h-8 w-8 rounded-full bg-[#00142a] flex items-center justify-center">
+												<span className="text-white text-sm font-medium">
+													{user.name.charAt(0).toUpperCase()}
+												</span>
+											</div>
+											<div>
+												<div className="font-medium text-[#00142a]">{user.name}</div>
+												<div className="text-sm text-[#5E5E5E]">{user.email}</div>
+											</div>
+										</div>
+									</div>
+								))}
+								{searchParam.length >= 3 && filter(options, searchParam).length === 0 && !loading && (
+									<div className="p-3 text-center text-[#5E5E5E]">
+										{i18n.t("transferTicketModal.noOptions")}
+									</div>
+								)}
+							</div>
 						)}
-					/>
-				</DialogContent>
-				<DialogActions>
-					<Button
-						onClick={handleClose}
-						color="secondary"
-						disabled={loading}
-						variant="outlined"
-					>
-						{i18n.t("transferTicketModal.buttons.cancel")}
-					</Button>
-					<ButtonWithSpinner
-						variant="contained"
-						type="submit"
-						color="primary"
-						loading={loading}
-					>
-						{i18n.t("transferTicketModal.buttons.ok")}
-					</ButtonWithSpinner>
-				</DialogActions>
-			</form>
+						
+						{selectedUser && (
+							<div className="p-3 bg-blue-50 border border-blue-200 rounded-lg">
+								<div className="flex items-center space-x-3">
+									<div className="h-8 w-8 rounded-full bg-[#00142a] flex items-center justify-center">
+										<span className="text-white text-sm font-medium">
+											{selectedUser.name.charAt(0).toUpperCase()}
+										</span>
+									</div>
+									<div>
+										<div className="font-medium text-[#00142a]">Usuário selecionado:</div>
+										<div className="text-sm text-[#5E5E5E]">{selectedUser.name}</div>
+									</div>
+								</div>
+							</div>
+						)}
+					</div>
+					
+					<DialogFooter className="flex space-x-3 p-6 pt-0 border-t border-[#DDDDDD]">
+						<Button
+							type="button"
+							variant="outline"
+							onClick={handleClose}
+							disabled={loading}
+							className="border-[#DDDDDD] text-[#00142a] hover:bg-[#00142a] hover:text-white"
+							style={{ borderRadius: "100px" }}
+						>
+							{i18n.t("transferTicketModal.buttons.cancel")}
+						</Button>
+						<Button
+							type="submit"
+							disabled={!selectedUser || loading}
+							className="bg-[#00142a] hover:bg-[#001222] text-white"
+							style={{ borderRadius: "100px" }}
+						>
+							{loading && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+							{i18n.t("transferTicketModal.buttons.ok")}
+						</Button>
+					</DialogFooter>
+				</form>
+			</DialogContent>
 		</Dialog>
 	);
 };

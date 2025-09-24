@@ -4,105 +4,22 @@ import { useHistory, useParams } from "react-router-dom";
 import { parseISO, format, isSameDay } from "date-fns";
 import clsx from "clsx";
 
-import { makeStyles } from "@material-ui/core/styles";
-import { green } from "@material-ui/core/colors";
-import ListItem from "@material-ui/core/ListItem";
-import ListItemText from "@material-ui/core/ListItemText";
-import ListItemAvatar from "@material-ui/core/ListItemAvatar";
-import Typography from "@material-ui/core/Typography";
-import Avatar from "@material-ui/core/Avatar";
-import Divider from "@material-ui/core/Divider";
-import Badge from "@material-ui/core/Badge";
+// Shadcn/UI Components
+import { Button } from "../ui/button";
+import { Badge } from "../ui/badge";
+import { Avatar } from "../ui/avatar";
+
+// Lucide React Icons
+import { Loader2 } from "lucide-react";
 
 import { i18n } from "../../translate/i18n";
 
 import api from "../../services/api";
-import ButtonWithSpinner from "../ButtonWithSpinner";
 import MarkdownWrapper from "../MarkdownWrapper";
-import { Tooltip } from "@material-ui/core";
 import { AuthContext } from "../../context/Auth/AuthContext";
 import toastError from "../../errors/toastError";
 
-const useStyles = makeStyles((theme) => ({
-  ticket: {
-    position: "relative",
-  },
-
-  pendingTicket: {
-    cursor: "unset",
-  },
-
-  noTicketsDiv: {
-    display: "flex",
-    height: "100px",
-    margin: 40,
-    flexDirection: "column",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-
-  noTicketsText: {
-    textAlign: "center",
-    color: "rgb(104, 121, 146)",
-    fontSize: "14px",
-    lineHeight: "1.4",
-  },
-
-  noTicketsTitle: {
-    textAlign: "center",
-    fontSize: "16px",
-    fontWeight: "600",
-    margin: "0px",
-  },
-
-  contactNameWrapper: {
-    display: "flex",
-    justifyContent: "space-between",
-  },
-
-  lastMessageTime: {
-    justifySelf: "flex-end",
-  },
-
-  closedBadge: {
-    alignSelf: "center",
-    justifySelf: "flex-end",
-    marginRight: 32,
-    marginLeft: "auto",
-  },
-
-  contactLastMessage: {
-    paddingRight: 20,
-  },
-
-  newMessagesCount: {
-    alignSelf: "center",
-    marginRight: 8,
-    marginLeft: "auto",
-  },
-
-  badgeStyle: {
-    color: "white",
-    backgroundColor: green[500],
-  },
-
-  acceptButton: {
-    position: "absolute",
-    left: "50%",
-  },
-
-  ticketQueueColor: {
-    flex: "none",
-    width: "8px",
-    height: "100%",
-    position: "absolute",
-    top: "0%",
-    left: "0%",
-  },
-}));
-
 const TicketListItem = ({ ticket }) => {
-  const classes = useStyles();
   const history = useHistory();
   const [loading, setLoading] = useState(false);
   const { ticketId } = useParams();
@@ -136,109 +53,112 @@ const TicketListItem = ({ ticket }) => {
     history.push(`/tickets/${ticket.uuid}`);
   };
 
+  const isSelected = ticketId && +ticketId === ticket.id;
+  const isPending = ticket.status === "pending";
+
   return (
-    <React.Fragment key={ticket.id}>
-      <ListItem
-        dense
-        button
+    <div key={ticket.id}>
+      <div
         onClick={(e) => {
-          if (ticket.status === "pending") return;
+          if (isPending) return;
           handleSelectTicket(ticket);
         }}
-        selected={ticketId && +ticketId === ticket.id}
-        className={clsx(classes.ticket, {
-          [classes.pendingTicket]: ticket.status === "pending",
-        })}
-      >
-        <Tooltip
-          arrow
-          placement="right"
-          title={ticket.queue?.name || "Sem fila"}
-        >
-          <span
-            style={{ backgroundColor: ticket.queue?.color || "#7C7C7C" }}
-            className={classes.ticketQueueColor}
-          ></span>
-        </Tooltip>
-        <ListItemAvatar>
-          <Avatar src={ticket?.contact?.profilePicUrl} />
-        </ListItemAvatar>
-        <ListItemText
-          disableTypography
-          primary={
-            <span className={classes.contactNameWrapper}>
-              <Typography
-                noWrap
-                component="span"
-                variant="body2"
-                color="textPrimary"
-              >
-                {ticket.contact.name}
-              </Typography>
-              {ticket.status === "closed" && (
-                <Badge
-                  className={classes.closedBadge}
-                  badgeContent={"closed"}
-                  color="primary"
-                />
-              )}
-              {ticket.lastMessage && (
-                <Typography
-                  className={classes.lastMessageTime}
-                  component="span"
-                  variant="body2"
-                  color="textSecondary"
-                >
-                  {isSameDay(parseISO(ticket.updatedAt), new Date()) ? (
-                    <>{format(parseISO(ticket.updatedAt), "HH:mm")}</>
-                  ) : (
-                    <>{format(parseISO(ticket.updatedAt), "dd/MM/yyyy")}</>
-                  )}
-                </Typography>
-              )}
-            </span>
+        className={clsx(
+          "relative flex items-center p-4 border-b border-[#DDDDDD] transition-colors duration-200",
+          {
+            "cursor-pointer hover:bg-[#F9F9F9]": !isPending,
+            "cursor-default": isPending,
+            "bg-[#F0F8FF] border-[#00142a]": isSelected,
           }
-          secondary={
-            <span className={classes.contactNameWrapper}>
-              <Typography
-                className={classes.contactLastMessage}
-                noWrap
-                component="span"
-                variant="body2"
-                color="textSecondary"
-              >
+        )}
+      >
+        {/* Queue Color Indicator */}
+        <div
+          className="absolute left-0 top-0 w-1 h-full rounded-r-sm"
+          style={{ backgroundColor: ticket.queue?.color || "#7C7C7C" }}
+          title={ticket.queue?.name || "Sem fila"}
+        />
+
+        {/* Avatar */}
+        <div className="ml-2 mr-4">
+          <Avatar 
+            src={ticket?.contact?.profilePicUrl}
+            fallback={ticket.contact.name?.charAt(0)}
+            className="h-10 w-10"
+          />
+        </div>
+
+        {/* Content */}
+        <div className="flex-1 min-w-0">
+          {/* Header: Contact Name + Status + Time */}
+          <div className="flex items-center justify-between mb-1">
+            <div className="flex items-center space-x-2">
+              <h4 className="text-[#00142a] font-medium text-sm truncate">
+                {ticket.contact.name}
+              </h4>
+              {ticket.status === "closed" && (
+                <Badge 
+                  variant="secondary" 
+                  className="text-xs bg-[#5E5E5E] text-white"
+                >
+                  closed
+                </Badge>
+              )}
+            </div>
+            {ticket.lastMessage && (
+              <span className="text-[#5E5E5E] text-xs whitespace-nowrap ml-2">
+                {isSameDay(parseISO(ticket.updatedAt), new Date()) ? (
+                  format(parseISO(ticket.updatedAt), "HH:mm")
+                ) : (
+                  format(parseISO(ticket.updatedAt), "dd/MM/yyyy")
+                )}
+              </span>
+            )}
+          </div>
+
+          {/* Footer: Last Message + Unread Count */}
+          <div className="flex items-center justify-between">
+            <div className="flex-1 min-w-0 pr-2">
+              <p className="text-[#5E5E5E] text-sm truncate">
                 {ticket.lastMessage ? (
                   <MarkdownWrapper>{ticket.lastMessage}</MarkdownWrapper>
                 ) : (
-                  <br />
+                  <span>&nbsp;</span>
                 )}
-              </Typography>
+              </p>
+            </div>
+            {ticket.unreadMessages > 0 && (
+              <Badge 
+                className="bg-green-500 text-white text-xs font-medium px-2 py-1 rounded-full"
+              >
+                {ticket.unreadMessages}
+              </Badge>
+            )}
+          </div>
+        </div>
 
-              <Badge
-                className={classes.newMessagesCount}
-                badgeContent={ticket.unreadMessages}
-                classes={{
-                  badge: classes.badgeStyle,
-                }}
-              />
-            </span>
-          }
-        />
-        {ticket.status === "pending" && (
-          <ButtonWithSpinner
-            color="primary"
-            variant="contained"
-            className={classes.acceptButton}
-            size="small"
-            loading={loading}
-            onClick={(e) => handleAcepptTicket(ticket)}
-          >
-            {i18n.t("ticketsList.buttons.accept")}
-          </ButtonWithSpinner>
+        {/* Accept Button for Pending Tickets */}
+        {isPending && (
+          <div className="ml-4">
+            <Button
+              size="sm"
+              disabled={loading}
+              onClick={(e) => {
+                e.stopPropagation();
+                handleAcepptTicket(ticket);
+              }}
+              className="bg-[#00142a] hover:bg-[#001020] text-white rounded-[100px]"
+            >
+              {loading ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                i18n.t("ticketsList.buttons.accept")
+              )}
+            </Button>
+          </div>
         )}
-      </ListItem>
-      <Divider variant="inset" component="li" />
-    </React.Fragment>
+      </div>
+    </div>
   );
 };
 

@@ -1,20 +1,11 @@
 import React, { useContext, useEffect, useRef, useState } from "react";
-
 import { useParams, useHistory } from "react-router-dom";
+import { Helmet } from "react-helmet";
+import { MessageCircle, Plus, X } from "lucide-react";
 
-import {
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  Grid,
-  makeStyles,
-  Paper,
-  Tab,
-  Tabs,
-  TextField,
-} from "@material-ui/core";
+import { Button } from "../../components/ui/button";
+import { Input } from "../../components/ui/input";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../components/ui/tabs";
 import ChatList from "./ChatList";
 import ChatMessages from "./ChatMessages";
 import { UsersFilter } from "../../components/UsersFilter";
@@ -24,37 +15,6 @@ import { socketConnection } from "../../services/socket";
 import { has, isObject } from "lodash";
 
 import { AuthContext } from "../../context/Auth/AuthContext";
-import withWidth, { isWidthUp } from "@material-ui/core/withWidth";
-
-const useStyles = makeStyles((theme) => ({
-  mainContainer: {
-    display: "flex",
-    flexDirection: "column",
-    position: "relative",
-    flex: 1,
-    padding: theme.spacing(2),
-    height: `calc(100% - 48px)`,
-    overflowY: "hidden",
-    border: "1px solid rgba(0, 0, 0, 0.12)",
-  },
-  gridContainer: {
-    flex: 1,
-    height: "100%",
-    border: "1px solid rgba(0, 0, 0, 0.12)",
-    backgroundColor: "#eee",
-  },
-  gridItem: {
-    height: "100%",
-  },
-  gridItemTab: {
-    height: "92%",
-    width: "100%",
-  },
-  btnContainer: {
-    textAlign: "right",
-    padding: 10,
-  },
-}));
 
 export function ChatModal({
   open,
@@ -97,49 +57,120 @@ export function ChatModal({
     } catch (err) {}
   };
 
+  if (!open) return null;
+
   return (
-    <Dialog
-      open={open}
-      onClose={handleClose}
-      aria-labelledby="alert-dialog-title"
-      aria-describedby="alert-dialog-description"
+    <div 
+      className="fixed inset-0 z-50 flex items-center justify-center"
+      style={{ backgroundColor: 'rgba(0, 0, 0, 0.5)' }}
+      onClick={handleClose}
     >
-      <DialogTitle id="alert-dialog-title">Conversa</DialogTitle>
-      <DialogContent>
-        <Grid spacing={2} container>
-          <Grid xs={12} style={{ padding: 18 }} item>
-            <TextField
-              label="Título"
-              placeholder="Título"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              variant="outlined"
-              size="small"
-              fullWidth
-            />
-          </Grid>
-          <Grid xs={12} item>
-            <UsersFilter
-              onFiltered={(users) => setUsers(users)}
-              initialUsers={users}
-            />
-          </Grid>
-        </Grid>
-      </DialogContent>
-      <DialogActions>
-        <Button onClick={handleClose} color="primary">
-          Fechar
-        </Button>
-        <Button onClick={handleSave} color="primary" variant="contained">
-          Salvar
-        </Button>
-      </DialogActions>
-    </Dialog>
+      <div 
+        className="relative w-full max-w-lg mx-4"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div 
+          className="relative rounded-lg shadow-xl"
+          style={{ backgroundColor: '#FFFFFF', border: '1px solid #DDDDDD' }}
+        >
+          {/* Modal Header */}
+          <div 
+            className="flex items-center justify-between p-6 border-b"
+            style={{ borderColor: '#DDDDDD' }}
+          >
+            <h2 
+              className="text-xl font-semibold"
+              style={{ color: '#00142a' }}
+            >
+              {type === "edit" ? "Editar Conversa" : "Nova Conversa"}
+            </h2>
+            <button
+              onClick={handleClose}
+              className="p-2 rounded-full hover:bg-gray-100 transition-colors"
+              type="button"
+            >
+              <X className="h-4 w-4" style={{ color: '#5E5E5E' }} />
+            </button>
+          </div>
+          
+          {/* Modal Content */}
+          <div className="p-6 space-y-6">
+            <div className="space-y-2">
+              <label 
+                className="text-sm font-medium"
+                style={{ color: '#1E1E1E' }}
+              >
+                Título da Conversa
+              </label>
+              <Input
+                placeholder="Digite o título da conversa"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                style={{
+                  borderColor: '#DDDDDD',
+                  borderRadius: '8px',
+                  padding: '12px 16px',
+                  fontSize: '14px'
+                }}
+              />
+            </div>
+            
+            <div className="space-y-2">
+              <label 
+                className="text-sm font-medium"
+                style={{ color: '#1E1E1E' }}
+              >
+                Participantes
+              </label>
+              <UsersFilter
+                onFiltered={(users) => setUsers(users)}
+                initialUsers={users}
+              />
+            </div>
+          </div>
+
+          {/* Modal Actions */}
+          <div 
+            className="flex items-center justify-end gap-3 p-6 border-t"
+            style={{ borderColor: '#DDDDDD' }}
+          >
+            <Button
+              onClick={handleClose}
+              variant="outline"
+              className="px-4 py-2 h-10"
+              style={{
+                borderColor: '#DDDDDD',
+                color: '#5E5E5E',
+                borderRadius: '100px',
+                fontSize: '14px',
+                fontWeight: '500'
+              }}
+            >
+              Cancelar
+            </Button>
+            
+            <Button
+              onClick={handleSave}
+              className="px-6 py-2 h-10"
+              style={{
+                backgroundColor: '#00142a',
+                color: '#FFFFFF',
+                borderRadius: '100px',
+                fontSize: '14px',
+                fontWeight: '500'
+              }}
+            >
+              <MessageCircle className="h-4 w-4 mr-2" />
+              {type === "edit" ? "Salvar" : "Criar"}
+            </Button>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }
 
-function Chat(props) {
-  const classes = useStyles();
+function Chat() {
   const { user } = useContext(AuthContext);
   const history = useHistory();
 
@@ -152,13 +183,20 @@ function Chat(props) {
   const [messagesPageInfo, setMessagesPageInfo] = useState({ hasMore: false });
   const [messagesPage, setMessagesPage] = useState(1);
   const [loading, setLoading] = useState(false);
-  const [tab, setTab] = useState(0);
+  const [activeTab, setActiveTab] = useState("chats");
+  const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
   const isMounted = useRef(true);
   const scrollToBottomRef = useRef();
   const { id } = useParams();
 
   useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+    
+    window.addEventListener('resize', handleResize);
     return () => {
+      window.removeEventListener('resize', handleResize);
       isMounted.current = false;
     };
   }, []);
@@ -270,7 +308,7 @@ function Chat(props) {
       setMessages([]);
       setMessagesPage(1);
       setCurrentChat(chat);
-      setTab(1);
+      setActiveTab("messages");
     } catch (err) {}
   };
 
@@ -318,21 +356,36 @@ function Chat(props) {
     }
   };
 
-  const renderGrid = () => {
+  const renderDesktopLayout = () => {
     return (
-      <Grid className={classes.gridContainer} container>
-        <Grid className={classes.gridItem} md={3} item>
+      <div 
+        className="flex h-full"
+        style={{ 
+          border: '1px solid #DDDDDD',
+          borderRadius: '8px',
+          backgroundColor: '#FFFFFF'
+        }}
+      >
+        {/* Chat List Side */}
+        <div className="w-1/3 border-r" style={{ borderColor: '#DDDDDD', backgroundColor: '#F8F9FA' }}>
           {user.profile === "admin" && (
-            <div className={classes.btnContainer}>
+            <div className="p-4 border-b" style={{ borderColor: '#DDDDDD' }}>
               <Button
                 onClick={() => {
                   setDialogType("new");
                   setShowDialog(true);
                 }}
-                color="primary"
-                variant="contained"
+                className="w-full h-10"
+                style={{
+                  backgroundColor: '#00142a',
+                  color: '#FFFFFF',
+                  borderRadius: '100px',
+                  fontSize: '14px',
+                  fontWeight: '500'
+                }}
               >
-                Nova
+                <Plus className="h-5 w-5 mr-2" />
+                Nova Conversa
               </Button>
             </div>
           )}
@@ -347,9 +400,11 @@ function Chat(props) {
               setShowDialog(true);
             }}
           />
-        </Grid>
-        <Grid className={classes.gridItem} md={9} item>
-          {isObject(currentChat) && has(currentChat, "id") && (
+        </div>
+        
+        {/* Messages Side */}
+        <div className="w-2/3">
+          {isObject(currentChat) && has(currentChat, "id") ? (
             <ChatMessages
               chat={currentChat}
               scrollToBottomRef={scrollToBottomRef}
@@ -359,51 +414,83 @@ function Chat(props) {
               handleSendMessage={sendMessage}
               handleLoadMore={loadMoreMessages}
             />
+          ) : (
+            <div className="flex items-center justify-center h-full text-center">
+              <div>
+                <MessageCircle className="h-20 w-20 mx-auto mb-4" style={{ color: '#9CA3AF' }} />
+                <h3 className="text-lg font-medium mb-2" style={{ color: '#1E1E1E' }}>
+                  Selecione uma conversa
+                </h3>
+                <p className="text-sm" style={{ color: '#5E5E5E' }}>
+                  Escolha uma conversa da lista para começar a conversar
+                </p>
+              </div>
+            </div>
           )}
-        </Grid>
-      </Grid>
+        </div>
+      </div>
     );
   };
 
-  const renderTab = () => {
+  const renderMobileLayout = () => {
     return (
-      <Grid className={classes.gridContainer} container>
-        <Grid md={12} item>
-          <Tabs
-            value={tab}
-            indicatorColor="primary"
-            textColor="primary"
-            onChange={(e, v) => setTab(v)}
-            aria-label="disabled tabs example"
-          >
-            <Tab label="Chats" />
-            <Tab label="Mensagens" />
-          </Tabs>
-        </Grid>
-        {tab === 0 && (
-          <Grid className={classes.gridItemTab} md={12} item>
-            <div className={classes.btnContainer}>
-              <Button
-                onClick={() => setShowDialog(true)}
-                color="primary"
-                variant="contained"
-              >
-                Novo
-              </Button>
+      <div 
+        className="h-full"
+        style={{ 
+          border: '1px solid #DDDDDD',
+          borderRadius: '8px',
+          backgroundColor: '#FFFFFF'
+        }}
+      >
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="h-full flex flex-col">
+          <div className="border-b" style={{ borderColor: '#DDDDDD' }}>
+            <TabsList className="grid w-full grid-cols-2">
+              <TabsTrigger value="chats">Conversas</TabsTrigger>
+              <TabsTrigger value="messages">Mensagens</TabsTrigger>
+            </TabsList>
+          </div>
+          
+          <TabsContent value="chats" className="flex-1 mt-0">
+            <div className="h-full flex flex-col">
+              <div className="p-4 border-b" style={{ borderColor: '#DDDDDD' }}>
+                <Button
+                  onClick={() => {
+                    setDialogType("new");
+                    setShowDialog(true);
+                  }}
+                  className="w-full h-10"
+                  style={{
+                    backgroundColor: '#00142a',
+                    color: '#FFFFFF',
+                    borderRadius: '100px',
+                    fontSize: '14px',
+                    fontWeight: '500'
+                  }}
+                >
+                  <Plus className="h-5 w-5 mr-2" />
+                  Nova Conversa
+                </Button>
+              </div>
+              <div className="flex-1">
+                <ChatList
+                  chats={chats}
+                  pageInfo={chatsPageInfo}
+                  loading={loading}
+                  handleSelectChat={(chat) => selectChat(chat)}
+                  handleDeleteChat={(chat) => deleteChat(chat)}
+                  handleEditChat={() => {
+                    setDialogType("edit");
+                    setShowDialog(true);
+                  }}
+                />
+              </div>
             </div>
-            <ChatList
-              chats={chats}
-              pageInfo={chatsPageInfo}
-              loading={loading}
-              handleSelectChat={(chat) => selectChat(chat)}
-              handleDeleteChat={(chat) => deleteChat(chat)}
-            />
-          </Grid>
-        )}
-        {tab === 1 && (
-          <Grid className={classes.gridItemTab} md={12} item>
-            {isObject(currentChat) && has(currentChat, "id") && (
+          </TabsContent>
+          
+          <TabsContent value="messages" className="flex-1 mt-0">
+            {isObject(currentChat) && has(currentChat, "id") ? (
               <ChatMessages
+                chat={currentChat}
                 scrollToBottomRef={scrollToBottomRef}
                 pageInfo={messagesPageInfo}
                 messages={messages}
@@ -411,15 +498,34 @@ function Chat(props) {
                 handleSendMessage={sendMessage}
                 handleLoadMore={loadMoreMessages}
               />
+            ) : (
+              <div className="flex items-center justify-center h-full text-center p-8">
+                <div>
+                  <MessageCircle className="h-20 w-20 mx-auto mb-4" style={{ color: '#9CA3AF' }} />
+                  <h3 className="text-lg font-medium mb-2" style={{ color: '#1E1E1E' }}>
+                    Nenhuma conversa selecionada
+                  </h3>
+                  <p className="text-sm" style={{ color: '#5E5E5E' }}>
+                    Volte para a aba Conversas e selecione uma conversa
+                  </p>
+                </div>
+              </div>
             )}
-          </Grid>
-        )}
-      </Grid>
+          </TabsContent>
+        </Tabs>
+      </div>
     );
   };
 
   return (
-    <>
+    <div className="h-screen" style={{ backgroundColor: '#F3F4F6' }}>
+      <Helmet>
+        <title>Chat - Laura Whaticket</title>
+      </Helmet>
+      <div className="h-full p-2">
+        {isMobile ? renderMobileLayout() : renderDesktopLayout()}
+      </div>
+      {/* Modal de Chat */}
       <ChatModal
         type={dialogType}
         open={showDialog}
@@ -428,16 +534,13 @@ function Chat(props) {
           setMessages([]);
           setMessagesPage(1);
           setCurrentChat(data);
-          setTab(1);
+          setActiveTab("messages");
           history.push(`/chats/${data.uuid}`);
         }}
         handleClose={() => setShowDialog(false)}
       />
-      <Paper className={classes.mainContainer}>
-        {isWidthUp("md", props.width) ? renderGrid() : renderTab()}
-      </Paper>
-    </>
+    </div>
   );
 }
 
-export default withWidth()(Chat);
+export default Chat;

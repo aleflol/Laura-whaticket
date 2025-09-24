@@ -1,19 +1,17 @@
 import React from "react";
 
-import { makeStyles } from "@material-ui/core/styles";
-
-const useStyles = makeStyles(theme => ({
-	contactsHeader: {
-		display: "flex",
-		alignItems: "center",
-		padding: "0px 6px 6px 6px",
-	},
-}));
-
 const MainHeader = ({ children }) => {
-	const classes = useStyles();
-
-	return <div className={classes.contactsHeader}>{children}</div>;
+	return (
+		<div 
+			className="flex items-center px-1.5 pb-1.5 mb-4 rounded-lg"
+			style={{ 
+				backgroundColor: "#ffffff",
+				boxShadow: "0 2px 4px rgba(0, 20, 42, 0.1)"
+			}}
+		>
+			{children}
+		</div>
+	);
 };
 
 export default MainHeader;

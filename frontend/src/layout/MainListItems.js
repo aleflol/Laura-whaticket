@@ -7,26 +7,7 @@ import ListItemText from "@material-ui/core/ListItemText";
 import ListSubheader from "@material-ui/core/ListSubheader";
 import Divider from "@material-ui/core/Divider";
 import { Badge, Collapse, List } from "@material-ui/core";
-import DashboardOutlinedIcon from "@material-ui/icons/DashboardOutlined";
-import WhatsAppIcon from "@material-ui/icons/WhatsApp";
-import SyncAltIcon from "@material-ui/icons/SyncAlt";
-import SettingsOutlinedIcon from "@material-ui/icons/SettingsOutlined";
-import PeopleAltOutlinedIcon from "@material-ui/icons/PeopleAltOutlined";
-import ContactPhoneOutlinedIcon from "@material-ui/icons/ContactPhoneOutlined";
-import AccountTreeOutlinedIcon from "@material-ui/icons/AccountTreeOutlined";
-import FlashOnIcon from "@material-ui/icons/FlashOn";
-import HelpOutlineIcon from "@material-ui/icons/HelpOutline";
-import CodeRoundedIcon from "@material-ui/icons/CodeRounded";
-import EventIcon from "@material-ui/icons/Event";
-import LocalOfferIcon from "@material-ui/icons/LocalOffer";
-import EventAvailableIcon from "@material-ui/icons/EventAvailable";
-import ExpandLessIcon from "@material-ui/icons/ExpandLess";
-import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
-import PeopleIcon from "@material-ui/icons/People";
-import ListIcon from "@material-ui/icons/ListAlt";
-import AnnouncementIcon from "@material-ui/icons/Announcement";
-import ForumIcon from "@material-ui/icons/Forum";
-import LocalAtmIcon from '@material-ui/icons/LocalAtm';
+import Icon from "../components/Icon";
 
 import { i18n } from "../translate/i18n";
 import { WhatsAppsContext } from "../context/WhatsApp/WhatsAppsContext";
@@ -50,8 +31,13 @@ function ListItemLink(props) {
 
   return (
     <li>
-      <ListItem button component={renderLink} className={className}>
-        {icon ? <ListItemIcon>{icon}</ListItemIcon> : null}
+      <ListItem 
+        button 
+        component={renderLink} 
+        className={className}
+        style={{ justifyContent: 'flex-start' }}
+      >
+        {icon ? <ListItemIcon style={{ minWidth: '40px' }}>{icon}</ListItemIcon> : null}
         <ListItemText primary={primary} />
       </ListItem>
     </li>
@@ -127,6 +113,9 @@ const MainListItems = (props) => {
   const [pageNumber, setPageNumber] = useState(1);
   const [searchParam] = useState("");
   const [chats, dispatch] = useReducer(reducer, []);
+
+  // Filtro CSS para aplicar a cor secondary (#b48032) aos ícones SVG
+  const secondaryIconFilter = 'invert(52%) sepia(67%) saturate(438%) hue-rotate(355deg) brightness(95%) contrast(86%)';
 
   useEffect(() => {
     dispatch({ type: "RESET" });
@@ -217,14 +206,14 @@ const MainListItems = (props) => {
 
   return (
     <div onClick={drawerClose}>
-      <Can
+        <Can
         role={user.profile}
         perform="dashboard:view"
         yes={() => (
           <ListItemLink
             to="/"
             primary="Dashboard"
-            icon={<DashboardOutlinedIcon color="secondary"/>}
+            icon={<Icon name="grid-01" className="w-5 h-5" style={{ filter: secondaryIconFilter }} />}
           />
         )}
       />
@@ -232,31 +221,31 @@ const MainListItems = (props) => {
       <ListItemLink 
         to="/tickets"
         primary={i18n.t("mainDrawer.listItems.tickets")}
-        icon={<WhatsAppIcon color="secondary"/>}
+        icon={<Icon name="message-chat-circle" className="w-5 h-5" style={{ filter: secondaryIconFilter }} />}
       />
 
       <ListItemLink
         to="/quick-messages"
         primary={i18n.t("mainDrawer.listItems.quickMessages")}
-        icon={<FlashOnIcon color="secondary"/>}
+        icon={<Icon name="zap" className="w-5 h-5" style={{ filter: secondaryIconFilter }} />}
       />
 
       <ListItemLink
         to="/contacts"
         primary={i18n.t("mainDrawer.listItems.contacts")}
-        icon={<ContactPhoneOutlinedIcon color="secondary"/>}
+        icon={<Icon name="users-01" className="w-5 h-5" style={{ filter: secondaryIconFilter }} />}
       />
 
       <ListItemLink
         to="/schedules"
         primary={i18n.t("mainDrawer.listItems.schedules")}
-        icon={<EventIcon color="secondary"/>}
+        icon={<Icon name="calendar" className="w-5 h-5" style={{ filter: secondaryIconFilter }} />}
       />
 
       <ListItemLink
         to="/tags"
         primary={i18n.t("mainDrawer.listItems.tags")}
-        icon={<LocalOfferIcon color="secondary"/>}
+        icon={<Icon name="tag-01" className="w-5 h-5" style={{ filter: secondaryIconFilter }} />}
       />
 
       <ListItemLink
@@ -264,7 +253,7 @@ const MainListItems = (props) => {
         primary={i18n.t("mainDrawer.listItems.chats")}
         icon={
           <Badge color="secondary" variant="dot" invisible={invisible}>
-            <ForumIcon color="secondary"/>
+            <Icon name="message-circle-01" className="w-5 h-5" style={{ filter: secondaryIconFilter }} />
           </Badge>
         }
       />
@@ -272,10 +261,8 @@ const MainListItems = (props) => {
       <ListItemLink
         to="/helps"
         primary={i18n.t("mainDrawer.listItems.helps")}
-        icon={<HelpOutlineIcon color="secondary"/>}
-      />
-
-      <Can
+        icon={<Icon name="help-circle" className="w-5 h-5" style={{ filter: secondaryIconFilter }} />}
+      />      <Can
         role={user.profile}
         perform="drawer-admin-items:view"
         yes={() => (
@@ -291,15 +278,15 @@ const MainListItems = (props) => {
                   onClick={() => setOpenCampaignSubmenu((prev) => !prev)}
                 >
                   <ListItemIcon>
-                    <EventAvailableIcon color="secondary"/>
+                    <Icon name="calendar-check-01" className="w-5 h-5" style={{ filter: secondaryIconFilter }} />
                   </ListItemIcon>
                   <ListItemText
                     primary={i18n.t("mainDrawer.listItems.campaigns")}
                   />
                   {openCampaignSubmenu ? (
-                    <ExpandLessIcon color="secondary"/>
+                    <Icon name="chevron-up" className="w-5 h-5" style={{ filter: secondaryIconFilter }} />
                   ) : (
-                    <ExpandMoreIcon color="secondary"/>
+                    <Icon name="chevron-down" className="w-5 h-5" style={{ filter: secondaryIconFilter }} />
                   )}
                 </ListItem>
                 <Collapse
@@ -311,7 +298,7 @@ const MainListItems = (props) => {
                   <List component="div" disablePadding>
                     <ListItem onClick={() => history.push("/campaigns")} button>
                       <ListItemIcon>
-                        <ListIcon color="secondary"/>
+                        <Icon name="list" className="w-5 h-5" style={{ filter: secondaryIconFilter }} />
                       </ListItemIcon>
                       <ListItemText primary="Listagem" />
                     </ListItem>
@@ -320,7 +307,7 @@ const MainListItems = (props) => {
                       button
                     >
                       <ListItemIcon>
-                        <PeopleIcon color="secondary"/>
+                        <Icon name="users-01" className="w-5 h-5" style={{ filter: secondaryIconFilter }} />
                       </ListItemIcon>
                       <ListItemText primary="Listas de Contatos" />
                     </ListItem>
@@ -329,7 +316,7 @@ const MainListItems = (props) => {
                       button
                     >
                       <ListItemIcon>
-                        <SettingsOutlinedIcon color="secondary"/>
+                        <Icon name="settings-01" className="w-5 h-5" style={{ filter: secondaryIconFilter }} />
                       </ListItemIcon>
                       <ListItemText primary="Configurações" />
                     </ListItem>
@@ -341,7 +328,7 @@ const MainListItems = (props) => {
               <ListItemLink
                 to="/announcements"
                 primary={i18n.t("mainDrawer.listItems.annoucements")}
-                icon={<AnnouncementIcon color="secondary"/>}
+                icon={<Icon name="announcement-01" className="w-5 h-5" style={{ filter: secondaryIconFilter }} />}
               />
             )}
             <ListItemLink
@@ -349,34 +336,34 @@ const MainListItems = (props) => {
               primary={i18n.t("mainDrawer.listItems.connections")}
               icon={
                 <Badge badgeContent={connectionWarning ? "!" : 0} color="error">
-                  <SyncAltIcon color="secondary"/>
+                  <Icon name="refresh-cw-01" className="w-5 h-5" style={{ filter: secondaryIconFilter }} />
                 </Badge>
               }
             />
             <ListItemLink
               to="/queues"
               primary={i18n.t("mainDrawer.listItems.queues")}
-              icon={<AccountTreeOutlinedIcon color="secondary"/>}
+              icon={<Icon name="git-branch-01" className="w-5 h-5" style={{ filter: secondaryIconFilter }} />}
             />
             <ListItemLink
               to="/users"
               primary={i18n.t("mainDrawer.listItems.users")}
-              icon={<PeopleAltOutlinedIcon color="secondary"/>}
+              icon={<Icon name="users-01" className="w-5 h-5" style={{ filter: secondaryIconFilter }} />}
             />
             <ListItemLink
               to="/messages-api"
               primary={i18n.t("mainDrawer.listItems.messagesAPI")}
-              icon={<CodeRoundedIcon color="secondary"/>}
+              icon={<Icon name="code-01" className="w-5 h-5" style={{ filter: secondaryIconFilter }} />}
             />
               <ListItemLink
                 to="/financeiro"
                 primary={i18n.t("mainDrawer.listItems.financeiro")}
-                icon={<LocalAtmIcon color="secondary"/>}
+                icon={<Icon name="currency-dollar" className="w-5 h-5" style={{ filter: secondaryIconFilter }} />}
               />
             <ListItemLink
               to="/settings"
               primary={i18n.t("mainDrawer.listItems.settings")}
-              icon={<SettingsOutlinedIcon  color="secondary"/>}
+              icon={<Icon name="settings-01" className="w-5 h-5" style={{ filter: secondaryIconFilter }} />}
             />
 {/*             <ListItemLink
               to="/subscription"

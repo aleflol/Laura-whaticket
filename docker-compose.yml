@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  # PostgreSQL para Laura-whaticket
+  postgres-laura:
+    image: postgres:15
+    container_name: postgres-laura-whaticket
+    environment:
+      POSTGRES_DB: laura_whaticket
+      POSTGRES_USER: laura_user
+      POSTGRES_PASSWORD: laura_password123
+    ports:
+      - "5433:5432"  # Porta diferente para não conflitar com o existente
+    volumes:
+      - postgres_laura_data:/var/lib/postgresql/data
+    restart: unless-stopped
+    networks:
+      - laura-network
+
+  # Redis para Laura-whaticket
+  redis-laura:
+    image: redis:7-alpine
+    container_name: redis-laura-whaticket
+    ports:
+      - "6380:6379"  # Porta diferente para não conflitar com o existente
+    volumes:
+      - redis_laura_data:/data
+    restart: unless-stopped
+    networks:
+      - laura-network
+
+volumes:
+  postgres_laura_data:
+  redis_laura_data:
+
+networks:
+  laura-network:
+    driver: bridge

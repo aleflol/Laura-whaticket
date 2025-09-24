@@ -16,10 +16,7 @@ import {
   useMediaQuery,
 } from "@material-ui/core";
 
-import MenuIcon from "@material-ui/icons/Menu";
-import ChevronLeftIcon from "@material-ui/icons/ChevronLeft";
-import AccountCircle from "@material-ui/icons/AccountCircle";
-
+import Icon from "../components/Icon";
 import MainListItems from "./MainListItems";
 import NotificationsPopOver from "../components/NotificationsPopOver";
 import UserModal from "../components/UserModal";
@@ -60,6 +57,9 @@ const useStyles = makeStyles((theme) => ({
       easing: theme.transitions.easing.sharp,
       duration: theme.transitions.duration.leavingScreen,
     }),
+    backgroundColor: "#ffffff",
+    color: "#00142a",
+    boxShadow: "0 2px 4px rgba(0, 20, 42, 0.1)",
   },
   appBarShift: {
     marginLeft: drawerWidth,
@@ -78,6 +78,14 @@ const useStyles = makeStyles((theme) => ({
   title: {
     flexGrow: 1,
     fontSize: 14,
+    color: "#00142a",
+    fontWeight: "500",
+  },
+  iconButton: {
+    color: "#b48032",
+    "&:hover": {
+      backgroundColor: "rgba(180, 128, 50, 0.1)",
+    },
   },
   drawerPaper: {
     position: "relative",
@@ -225,8 +233,8 @@ const LoggedInLayout = ({ children }) => {
       >
         <div className={classes.toolbarIcon}>
           <img src={logo} style={{ height: "38px",  margin: " 10px 10px" }} alt="logo" />
-          <IconButton onClick={() => setDrawerOpen(!drawerOpen)}>
-            <ChevronLeftIcon />
+          <IconButton onClick={() => setDrawerOpen(!drawerOpen)} className={classes.iconButton}>
+            <Icon name="chevron-left" size={24} />
           </IconButton>
         </div>
         <Divider />
@@ -243,7 +251,8 @@ const LoggedInLayout = ({ children }) => {
       <AppBar
         position="absolute"
         className={clsx(classes.appBar, drawerOpen && classes.appBarShift)}
-        color="primary"
+        elevation={1}
+        style={{ backgroundColor: "#ffffff", color: "#00142a" }}
       >
         <Toolbar variant="dense" className={classes.toolbar}>
           <IconButton
@@ -253,10 +262,11 @@ const LoggedInLayout = ({ children }) => {
             onClick={() => setDrawerOpen(!drawerOpen)}
             className={clsx(
               classes.menuButton,
+              classes.iconButton,
               drawerOpen && classes.menuButtonHidden
             )}
           >
-            <MenuIcon />
+            <Icon name="menu-01" size={24} />
           </IconButton>
           <Typography
             component="h1"
@@ -286,9 +296,9 @@ const LoggedInLayout = ({ children }) => {
               aria-haspopup="true"
               onClick={handleMenu}
               variant="contained"
-
+              className={classes.iconButton}
             >
-              <AccountCircle />
+              <Icon name="user-01" size={24} />
             </IconButton>
             <Menu
               id="menu-appbar"
