@@ -32,6 +32,15 @@ import ChatUser from "../models/ChatUser";
 import ChatMessage from "../models/ChatMessage";
 import Invoices from "../models/Invoices";
 import Subscriptions from "../models/Subscriptions";
+import LeadList from "../models/LeadList";
+import LeadListItem from "../models/LeadListItem";
+import CampaignBoard from "../models/CampaignBoard";
+import CampaignStage from "../models/CampaignStage";
+import CampaignContactStage from "../models/CampaignContactStage";
+import LeadCollectorConfig from "../models/LeadCollectorConfig";
+import Product from "../models/Product";
+import Order from "../models/Order";
+import OrderItem from "../models/OrderItem";
 
 // eslint-disable-next-line
 const dbConfig = require("../config/database");
@@ -72,7 +81,16 @@ const models = [
   ChatUser,
   ChatMessage,
   Invoices,
-  Subscriptions
+  Subscriptions,
+  LeadList,
+  LeadListItem,
+  CampaignBoard,
+  CampaignStage,
+  CampaignContactStage,
+  LeadCollectorConfig,
+  Product,
+  Order,
+  OrderItem
 ];
 
 sequelize.addModels(models);

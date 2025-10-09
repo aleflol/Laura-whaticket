@@ -18,12 +18,14 @@ import toastError from "../../errors/toastError";
 import { AuthContext } from "../../context/Auth/AuthContext";
 import { TagsContainer } from "../TagsContainer";
 import { socketConnection } from "../../services/socket";
+import { useDrawer } from "../../context/DrawerContext";
 
-const drawerWidth = 320;
+const drawerWidth = 400;
 
 const Ticket = () => {
   const { ticketId } = useParams();
   const history = useHistory();
+  const { setIsDrawerOpen } = useDrawer();
 
   // const { user } = useContext(AuthContext);
 
@@ -95,10 +97,12 @@ const Ticket = () => {
 
   const handleDrawerOpen = () => {
     setDrawerOpen(true);
+    setIsDrawerOpen(true);
   };
 
   const handleDrawerClose = () => {
     setDrawerOpen(false);
+    setIsDrawerOpen(false);
   };
 
   const renderTicketInfo = () => {

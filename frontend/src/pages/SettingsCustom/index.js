@@ -12,6 +12,7 @@ import CompaniesManager from "../../components/CompaniesManager";
 import PlansManager from "../../components/PlansManager";
 import HelpsManager from "../../components/HelpsManager";
 import Options from "../../components/Settings/Options";
+import IntegrationSettings from "../../components/IntegrationSettings";
 
 import { i18n } from "../../translate/i18n.js";
 import { toast } from "react-toastify";
@@ -179,6 +180,27 @@ const SettingsCustom = () => {
                       Opções
                     </TabsTrigger>
                     
+                    <TabsTrigger 
+                      value="integrations"
+                      className="inline-flex items-center justify-center whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50"
+                      style={{
+                        color: tab === 'integrations' ? '#FFFFFF' : '#5E5E5E',
+                        backgroundColor: tab === 'integrations' ? '#00142a' : 'transparent',
+                        boxShadow: tab === 'integrations' ? '0px 1px 2px 0px rgba(16,24,40,0.05)' : 'none'
+                      }}
+                    >
+                      <Icon 
+                        name="link-01" 
+                        className="w-4 h-4 mr-2" 
+                        style={{ 
+                          filter: tab === 'integrations' 
+                            ? 'brightness(0) invert(1)' 
+                            : 'invert(49%) sepia(48%) saturate(1458%) hue-rotate(22deg) brightness(91%) contrast(88%)'
+                        }} 
+                      />
+                      Integrações
+                    </TabsTrigger>
+                    
                     {schedulesEnabled && (
                       <TabsTrigger 
                         value="schedules"
@@ -282,6 +304,12 @@ const SettingsCustom = () => {
                           setSchedulesEnabled(value === "company")
                         }
                       />
+                    </div>
+                  </TabsContent>
+
+                  <TabsContent value="integrations" className="mt-0">
+                    <div className="w-full">
+                      <IntegrationSettings />
                     </div>
                   </TabsContent>
 

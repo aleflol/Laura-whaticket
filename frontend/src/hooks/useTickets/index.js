@@ -38,6 +38,9 @@ const useTickets = ({
               withUnreadMessages,
             },
           });
+          
+          // Sempre retorna apenas os tickets da página atual
+          // O acúmulo é feito no TicketsList reducer
           setTickets(data.tickets);
           setHasMore(data.hasMore);
           setLoading(false);

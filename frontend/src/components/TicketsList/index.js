@@ -14,20 +14,24 @@ import { socketConnection } from "../../services/socket";
 const reducer = (state, action) => {
   if (action.type === "LOAD_TICKETS") {
     const newTickets = action.payload;
+    const updatedState = [...state];
 
     newTickets.forEach((ticket) => {
-      const ticketIndex = state.findIndex((t) => t.id === ticket.id);
+      const ticketIndex = updatedState.findIndex((t) => t.id === ticket.id);
       if (ticketIndex !== -1) {
-        state[ticketIndex] = ticket;
+        // Atualiza ticket existente
+        updatedState[ticketIndex] = ticket;
         if (ticket.unreadMessages > 0) {
-          state.unshift(state.splice(ticketIndex, 1)[0]);
+          // Move para o topo apenas se tiver mensagens não lidas
+          updatedState.unshift(updatedState.splice(ticketIndex, 1)[0]);
         }
       } else {
-        state.push(ticket);
+        // Adiciona novo ticket no final (para scroll infinito)
+        updatedState.push(ticket);
       }
     });
 
-    return [...newTickets];
+    return updatedState; // Retorna estado acumulado, não apenas novos
   }
 
   if (action.type === "RESET_UNREAD") {
@@ -206,12 +210,10 @@ const TicketsList = ({
   };
 
   return (
-    <div className="relative flex h-full flex-col overflow-hidden">
-      <Card 
-        className="flex-1 overflow-y-auto border-t-2 border-[#DDDDDD] rounded-none"
+    <div style={{ height: '500px', overflow: 'hidden' }}>
+      <div 
+        className="h-full overflow-y-auto bg-white border-t-2 border-[#DDDDDD]"
         style={{ 
-          borderTopRightRadius: 0,
-          borderBottomRightRadius: 0,
           scrollbarWidth: 'thin',
           scrollbarColor: '#DDDDDD #F9F9F9'
         }}
@@ -256,7 +258,7 @@ const TicketsList = ({
           )}
           {loading && <TicketsListSkeleton />}
         </div>
-      </Card>
+      </div>
     </div>
   );
 };

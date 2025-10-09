@@ -28,19 +28,21 @@ import Schedules from "../pages/Schedules";
 import Campaigns from "../pages/Campaigns";
 import CampaignsConfig from "../pages/CampaignsConfig";
 import CampaignReport from "../pages/CampaignReport";
+import CampaignIntelligence from "../pages/CampaignIntelligence";
+import CampaignIntelligentModule from "../pages/CampaignIntelligentModule";
 import Annoucements from "../pages/Annoucements";
 import Chat from "../pages/Chat";
 import Subscription from "../pages/Subscription/";
+import Products from "../pages/Products/";
+import Orders from "../pages/Orders/";
 
 
 const Routes = () => {
-  const [showCampaigns, setShowCampaigns] = useState(false);
+  const [showCampaigns, setShowCampaigns] = useState(true); // Sempre mostrar campanhas
 
   useEffect(() => {
-    const cshow = localStorage.getItem("cshow");
-    if (cshow !== undefined) {
-      setShowCampaigns(true);
-    }
+    // Sistema focado em campanhas - sempre habilitado
+    setShowCampaigns(true);
   }, []);
 
   return (
@@ -114,6 +116,8 @@ const Routes = () => {
                   isPrivate
                 />
                 <Route exact path="/chats/:id?" component={Chat} isPrivate />
+                <Route exact path="/products" component={Products} isPrivate />
+                <Route exact path="/orders" component={Orders} isPrivate />
                 {showCampaigns && (
                   <>
                     <Route
@@ -144,6 +148,24 @@ const Routes = () => {
                       exact
                       path="/campaigns-config"
                       component={CampaignsConfig}
+                      isPrivate
+                    />
+                    <Route
+                      exact
+                      path="/campaign/:campaignId/intelligence"
+                      component={CampaignIntelligence}
+                      isPrivate
+                    />
+                    <Route
+                      exact
+                      path="/campaigns/intelligent-module"
+                      component={CampaignIntelligentModule}
+                      isPrivate
+                    />
+                    <Route
+                      exact
+                      path="/campaign/:campaignId/intelligent-module"
+                      component={CampaignIntelligentModule}
                       isPrivate
                     />
                   </>

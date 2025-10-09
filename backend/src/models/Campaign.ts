@@ -14,6 +14,7 @@ import CampaignShipping from "./CampaignShipping";
 import Company from "./Company";
 import ContactList from "./ContactList";
 import Whatsapp from "./Whatsapp";
+import LeadList from "./LeadList";
 
 @Table({ tableName: "Campaigns" })
 class Campaign extends Model<Campaign> {
@@ -99,6 +100,13 @@ class Campaign extends Model<Campaign> {
 
   @BelongsTo(() => Whatsapp)
   whatsapp: Whatsapp;
+
+  @ForeignKey(() => LeadList)
+  @Column
+  leadListId: number;
+
+  @BelongsTo(() => LeadList)
+  leadList: LeadList;
 
   @HasMany(() => CampaignShipping)
   shipping: CampaignShipping[];

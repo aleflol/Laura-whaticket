@@ -613,6 +613,58 @@ async function handleDispatchCampaign(job) {
   }
 }
 
+async function handleBulkSendMessage(job) {
+  try {
+    const { 
+      contactId, 
+      contactNumber, 
+      message, 
+      campaignId, 
+      stageId, 
+      userId,
+      metadata 
+    } = job.data;
+
+    // Busca a campanha para obter o whatsapp
+    const campaign = await getCampaign(campaignId);
+    if (!campaign) {
+      logger.error(`Bulk send: campanha não encontrada - ${campaignId}`);
+      return;
+    }
+
+    const wbot = await GetWhatsappWbot(campaign.whatsapp);
+    if (!wbot || !wbot.user?.id) {
+      logger.error(`Bulk send: wbot não encontrado para campanha - ${campaignId}`);
+      return;
+    }
+
+    const chatId = `${contactNumber}@s.whatsapp.net`;
+
+    // Envia a mensagem
+    await wbot.sendMessage(chatId, { text: message });
+
+    logger.info(`Bulk send enviado: Campanha=${campaignId}, Contato=${contactNumber}, Stage=${stageId}`);
+
+    // Emite evento para o frontend
+    const io = getIO();
+    io.emit(`company-${campaign.companyId}-bulk-send`, {
+      action: "message_sent",
+      data: {
+        campaignId,
+        stageId,
+        contactId,
+        contactNumber,
+        sentAt: new Date(),
+        metadata
+      }
+    });
+
+  } catch (err: any) {
+    Sentry.captureException(err);
+    logger.error(`Erro bulk send: ${err.message}`);
+  }
+}
+
 async function handleLoginStatus(job) {
   const users: { id: number }[] = await sequelize.query(
     `select id from "Users" where "updatedAt" < now() - '5 minutes'::interval and online = true`,
@@ -694,6 +746,8 @@ export async function startQueueProcess() {
   campaignQueue.process("PrepareContact", handlePrepareContact);
 
   campaignQueue.process("DispatchCampaign", handleDispatchCampaign);
+
+  campaignQueue.process("BulkSendMessage", handleBulkSendMessage);
 
   userMonitor.process("VerifyLoginStatus", handleLoginStatus);
 

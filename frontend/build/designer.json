@@ -1,0 +1,1141 @@
+{
+  "designSystem": {
+    "name": "Laura Design System",
+    "version": "1.0.0",
+    "colors": {
+      "base": {
+        "white": "#FFFFFF",
+        "black": "#000000"
+      },
+      "gray": {
+        "lightSurface": "#F9F9F9",
+        "darkSurface": "#ECECEC",
+        "light": "#DDDDDD",
+        "mediumLight": "#9A9A9A",
+        "medium": "#5E5E5E",
+        "mediumDark": "#3F3F3F",
+        "dark": "#1E1E1E"
+      },
+      "primary": {
+        "lightSurface": "#E6F2FF",
+        "darkSurface": "#B3D9FF",
+        "light": "#6BB6FF",
+        "mediumLight": "#3D9AFF",
+        "medium": "#00142a",
+        "mediumDark": "#001020",
+        "dark": "#000A15"
+      },
+      "secondary": {
+        "lightSurface": "#FFF8E6",
+        "darkSurface": "#FFEBB3",
+        "light": "#E6C466",
+        "mediumLight": "#D4B04C",
+        "medium": "#b48032",
+        "mediumDark": "#9A6B28",
+        "dark": "#80561E"
+      },
+      "error": {
+        "lightSurface": "#FDE0E0",
+        "darkSurface": "#F0B0C0",
+        "light": "#F48090",
+        "mediumLight": "#E73050",
+        "medium": "#D00040",
+        "mediumDark": "#B00030",
+        "dark": "#F96060"
+      },
+      "warning": {
+        "lightSurface": "#FFFEEE",
+        "darkSurface": "#FFF4CC",
+        "light": "#FFE170",
+        "mediumLight": "#FFDD40",
+        "medium": "#FFCC00",
+        "mediumDark": "#FFC300",
+        "dark": "#ffb500"
+      },
+      "success": {
+        "lightSurface": "#E0FAD0",
+        "darkSurface": "#C0F0A0",
+        "light": "#A0E680",
+        "mediumLight": "#80DD70",
+        "medium": "#00CC00",
+        "mediumDark": "#00A700",
+        "dark": "#007000"
+      }
+    },
+    "borderRadius": {
+      "none": "0px",
+      "xs": "2px",
+      "sm": "4px",
+      "md": "6px",
+      "lg": "8px",
+      "xl": "12px",
+      "2xl": "16px",
+      "3xl": "24px",
+      "full": "9999px",
+      "pill": "100px"
+    },
+    "shadows": {
+      "sm": "0px 1px 2px 0px rgba(16,24,40,0.05)",
+      "focus": "0px 0px 0px 4px rgba(0,20,42,0.15)"
+    },
+    "typography": {
+      "fontFamily": "Inter",
+      "sizes": {
+        "displayLG": {
+          "fontSize": "48px",
+          "lineHeight": "110%",
+          "weights": ["light", "regular", "medium", "bold"]
+        },
+        "displayMD": {
+          "fontSize": "36px",
+          "lineHeight": "110%",
+          "weights": ["light", "regular", "medium", "bold"]
+        },
+        "displaySM": {
+          "fontSize": "32px",
+          "lineHeight": "110%",
+          "weights": ["light", "regular", "medium", "bold"]
+        },
+        "textXL": {
+          "fontSize": "20px",
+          "lineHeight": "150%",
+          "weights": ["light", "regular", "medium", "bold"]
+        },
+        "textLG": {
+          "fontSize": "18px",
+          "lineHeight": "150%",
+          "weights": ["light", "regular", "medium", "bold"]
+        },
+        "textMD": {
+          "fontSize": "16px",
+          "lineHeight": "150%",
+          "weights": ["light", "regular", "medium", "bold"]
+        },
+        "textSM": {
+          "fontSize": "14px",
+          "lineHeight": "150%",
+          "weights": ["light", "regular", "medium", "bold"]
+        },
+        "textXS": {
+          "fontSize": "12px",
+          "lineHeight": "150%",
+          "weights": ["light", "regular", "medium", "bold"]
+        }
+      }
+    },
+    "grid": {
+      "breakpoints": {
+        "desktop": {
+          "width": "1280px",
+          "columns": 12,
+          "gutter": "32px",
+          "containerWidth": "1280px"
+        },
+        "tablet": {
+          "width": "834px",
+          "columns": 6,
+          "gutter": "32px",
+          "containerWidth": "768px"
+        },
+        "mobile": {
+          "width": "375px",
+          "columns": 5,
+          "gutter": "16px",
+          "containerWidth": "375px"
+        }
+      }
+    },
+    "components": {
+      "inputField": {
+        "description": "Input fields allow users to enter text into a UI. They typically appear in forms and dialogs",
+        "minFontSize": "16px",
+        "borderRadius": "8px",
+        "mobileNote": "Input fields on mobiles should be at least 16px text size to avoid auto zoom on mobile browsers",
+        "structure": {
+          "label": {
+            "fontSize": "14px",
+            "fontWeight": "medium",
+            "lineHeight": "tight",
+            "marginBottom": "6px"
+          },
+          "input": {
+            "paddingX": "14px",
+            "paddingY": "10px",
+            "fontSize": "16px",
+            "fontWeight": "normal",
+            "lineHeight": "normal",
+            "borderWidth": "1px",
+            "borderRadius": "8px",
+            "shadow": "0px 1px 2px 0px rgba(16,24,40,0.05)",
+            "outline": "1px solid",
+            "outlineOffset": "-1px"
+          },
+          "helperText": {
+            "fontSize": "14px",
+            "fontWeight": "normal",
+            "lineHeight": "tight",
+            "marginTop": "6px"
+          },
+          "icon": {
+            "size": "20px",
+            "position": "absolute"
+          }
+        },
+        "variants": {
+          "textOnly": {
+            "description": "Simple text input without icons",
+            "width": "320px",
+            "elements": ["label", "input", "helperText"]
+          },
+          "iconLeading": {
+            "description": "Text input with leading icon",
+            "width": "320px",
+            "iconPosition": "left",
+            "iconSize": "20px",
+            "iconGap": "8px",
+            "elements": ["label", "icon", "input", "helperText"]
+          },
+          "leadingDropdown": {
+            "description": "Input with leading dropdown/flags",
+            "width": "320px",
+            "leadingSection": {
+              "width": "auto",
+              "paddingX": "14px",
+              "paddingY": "10px",
+              "borderRight": "1px solid",
+              "elements": ["flag", "icon"]
+            },
+            "elements": ["label", "leadingSection", "input", "dropdown", "helperText"]
+          },
+          "trailingDropdown": {
+            "description": "Input with trailing dropdown",
+            "width": "320px",
+            "trailingSection": {
+              "width": "auto",
+              "paddingX": "14px",
+              "paddingY": "10px",
+              "borderLeft": "1px solid",
+              "elements": ["text", "dropdown"]
+            },
+            "elements": ["label", "input", "trailingSection", "helperText"]
+          },
+          "leadingText": {
+            "description": "Input with leading text prefix",
+            "width": "320px",
+            "leadingText": {
+              "paddingX": "14px",
+              "paddingY": "10px",
+              "backgroundColor": "transparent",
+              "borderRadius": "8px 0 0 8px"
+            },
+            "elements": ["label", "leadingText", "input", "helperText"]
+          },
+          "tags": {
+            "description": "Input field with tag selection",
+            "width": "384px",
+            "height": "176px",
+            "multiline": true,
+            "padding": "12px",
+            "tags": {
+              "borderRadius": "6px",
+              "padding": "2px 8px 2px 5px",
+              "backgroundColor": "#FFFFFF",
+              "border": "1px solid #E5E7EB",
+              "fontSize": "14px",
+              "fontWeight": "medium",
+              "closeButton": {
+                "size": "12px",
+                "padding": "2px",
+                "borderRadius": "3px"
+              }
+            },
+            "elements": ["label", "tags", "input", "helperText"]
+          },
+          "trailingButton": {
+            "description": "Input with trailing button",
+            "width": "384px",
+            "button": {
+              "paddingX": "16px",
+              "paddingY": "10px",
+              "backgroundColor": "#FFFFFF",
+              "borderRadius": "0 8px 8px 0",
+              "border": "1px solid #E5E7EB",
+              "fontSize": "16px",
+              "fontWeight": "semibold"
+            },
+            "elements": ["label", "input", "button", "helperText"]
+          }
+        },
+        "states": {
+          "default": {
+            "backgroundColor": "#FFFFFF",
+            "borderColor": "#E5E7EB",
+            "textColor": "#71717A",
+            "labelColor": "#1C1917",
+            "helperTextColor": "#525252",
+            "placeholderColor": "#71717A"
+          },
+          "focus": {
+            "backgroundColor": "#FFFFFF",
+            "borderColor": "#E5E7EB",
+            "textColor": "#1C1917",
+            "labelColor": "#1C1917",
+            "helperTextColor": "#525252",
+            "shadow": "0px 0px 0px 4px rgba(0,20,42,0.15), 0px 1px 2px 0px rgba(16,24,40,0.05)",
+            "outline": "1px solid #E5E7EB"
+          },
+          "disabled": {
+            "backgroundColor": "#F5F5F4",
+            "borderColor": "#E5E7EB",
+            "textColor": "#71717A",
+            "labelColor": "#1C1917",
+            "helperTextColor": "#525252",
+            "placeholderColor": "#71717A",
+            "cursor": "not-allowed"
+          },
+          "error": {
+            "backgroundColor": "#FFFFFF",
+            "borderColor": "#FB7185",
+            "textColor": "#BE123C",
+            "labelColor": "#BE123C",
+            "helperTextColor": "#DC2626",
+            "placeholderColor": "#BE123C",
+            "iconColor": "#BE123C"
+          }
+        },
+        "iconSizes": {
+          "default": "20px",
+          "small": "16px",
+          "large": "24px"
+        },
+        "accessibility": {
+          "ariaLabel": true,
+          "ariaDescribedBy": true,
+          "ariaInvalid": true,
+          "focusVisible": true
+        }
+      },
+      "buttons": {
+        "description": "Buttons communicate actions that users can take",
+        "borderRadius": "100px",
+        "sizes": {
+          "SM": {
+            "height": "32px",
+            "paddingX": "16px",
+            "paddingY": "6px",
+            "fontSize": "14px",
+            "iconSize": "16px",
+            "borderRadius": "100px"
+          },
+          "MD": {
+            "height": "40px",
+            "paddingX": "20px",
+            "paddingY": "10px",
+            "fontSize": "16px",
+            "iconSize": "18px",
+            "borderRadius": "100px"
+          },
+          "LG": {
+            "height": "48px",
+            "paddingX": "24px",
+            "paddingY": "12px",
+            "fontSize": "18px",
+            "iconSize": "20px",
+            "borderRadius": "100px"
+          }
+        },
+        "variants": {
+          "primary": {
+            "default": {
+              "backgroundColor": "#00142a",
+              "textColor": "#FFFFFF",
+              "borderColor": "#00142a",
+              "iconColor": "#FFFFFF",
+              "borderWidth": "1px",
+              "borderRadius": "100px"
+            },
+            "hover": {
+              "backgroundColor": "#001020",
+              "textColor": "#FFFFFF",
+              "borderColor": "#001020",
+              "iconColor": "#FFFFFF",
+              "borderWidth": "1px",
+              "borderRadius": "100px"
+            },
+            "disabled": {
+              "backgroundColor": "#9A9A9A",
+              "textColor": "#FFFFFF",
+              "borderColor": "#9A9A9A",
+              "iconColor": "#FFFFFF",
+              "borderWidth": "1px",
+              "borderRadius": "100px"
+            }
+          },
+          "secondary": {
+            "default": {
+              "backgroundColor": "transparent",
+              "textColor": "#b48032",
+              "borderColor": "#b48032",
+              "iconColor": "#b48032",
+              "borderWidth": "1px",
+              "borderRadius": "100px"
+            },
+            "hover": {
+              "backgroundColor": "#FFF8E6",
+              "textColor": "#9A6B28",
+              "borderColor": "#9A6B28",
+              "iconColor": "#9A6B28",
+              "borderWidth": "1px",
+              "borderRadius": "100px"
+            },
+            "disabled": {
+              "backgroundColor": "transparent",
+              "textColor": "#9A9A9A",
+              "borderColor": "#9A9A9A",
+              "iconColor": "#9A9A9A",
+              "borderWidth": "1px",
+              "borderRadius": "100px"
+            }
+          }
+        },
+        "types": {
+          "textOnly": {
+            "hasIcon": false,
+            "hasText": true,
+            "borderRadius": "100px"
+          },
+          "textIcon": {
+            "hasIcon": true,
+            "hasText": true,
+            "iconPosition": "left",
+            "spacing": "8px",
+            "borderRadius": "100px"
+          },
+          "iconOnly": {
+            "hasIcon": true,
+            "hasText": false,
+            "paddingX": "equal",
+            "aspectRatio": "1:1",
+            "borderRadius": "100px"
+          }
+        },
+        "iconLibrary": {
+          "recommended": "Lucide React",
+          "fallback": "Heroicons",
+          "format": "SVG",
+          "strokeWidth": "1.5px"
+        }
+      },
+      "buttonGroup": {
+        "description": "Button groups combine sets of buttons into toolbars or split buttons for more complex components",
+        "borderRadius": "100px",
+        "colors": {
+          "inactive": {
+            "backgroundColor": "transparent",
+            "textColor": "#5E5E5E",
+            "borderColor": "#DDDDDD",
+            "iconColor": "#5E5E5E",
+            "borderRadius": "100px"
+          },
+          "active": {
+            "backgroundColor": "#00142a",
+            "textColor": "#FFFFFF",
+            "borderColor": "#00142a",
+            "iconColor": "#FFFFFF",
+            "borderRadius": "100px"
+          }
+        }
+      },
+      "tabs": {
+        "description": "Tabs organize content into multiple sections and allow users to navigate between them",
+        "borderRadius": "100px",
+        "sizes": {
+          "SM": {
+            "height": "32px",
+            "paddingX": "12px",
+            "paddingY": "6px",
+            "fontSize": "14px",
+            "fontWeight": "medium",
+            "borderRadius": "100px"
+          },
+          "MD": {
+            "height": "40px",
+            "paddingX": "16px",
+            "paddingY": "10px",
+            "fontSize": "16px",
+            "fontWeight": "medium",
+            "borderRadius": "100px"
+          },
+          "LG": {
+            "height": "48px",
+            "paddingX": "20px",
+            "paddingY": "12px",
+            "fontSize": "18px",
+            "fontWeight": "medium",
+            "borderRadius": "100px"
+          }
+        },
+        "variants": {
+          "underlined": {
+            "description": "Tabs with underline indicator",
+            "container": {
+              "borderBottom": "1px solid #E5E7EB",
+              "backgroundColor": "transparent"
+            },
+            "tab": {
+              "default": {
+                "backgroundColor": "transparent",
+                "textColor": "#5E5E5E",
+                "borderColor": "transparent",
+                "borderBottom": "2px solid transparent",
+                "borderRadius": "0px"
+              },
+              "active": {
+                "backgroundColor": "transparent",
+                "textColor": "#00142a",
+                "borderColor": "transparent",
+                "borderBottom": "2px solid #00142a",
+                "borderRadius": "0px"
+              },
+              "hover": {
+                "backgroundColor": "#F9F9F9",
+                "textColor": "#00142a",
+                "borderColor": "transparent",
+                "borderBottom": "2px solid transparent",
+                "borderRadius": "0px"
+              }
+            }
+          },
+          "pills": {
+            "description": "Tabs with pill-shaped active state",
+            "container": {
+              "backgroundColor": "#F9F9F9",
+              "borderRadius": "100px",
+              "padding": "4px"
+            },
+            "tab": {
+              "default": {
+                "backgroundColor": "transparent",
+                "textColor": "#5E5E5E",
+                "borderColor": "transparent",
+                "borderRadius": "100px"
+              },
+              "active": {
+                "backgroundColor": "#00142a",
+                "textColor": "#FFFFFF",
+                "borderColor": "#00142a",
+                "borderRadius": "100px",
+                "shadow": "0px 1px 2px 0px rgba(16,24,40,0.05)"
+              },
+              "hover": {
+                "backgroundColor": "#ECECEC",
+                "textColor": "#00142a",
+                "borderColor": "transparent",
+                "borderRadius": "100px"
+              }
+            }
+          },
+          "enclosed": {
+            "description": "Tabs with enclosed borders",
+            "container": {
+              "backgroundColor": "transparent",
+              "border": "1px solid #E5E7EB",
+              "borderRadius": "8px"
+            },
+            "tab": {
+              "default": {
+                "backgroundColor": "transparent",
+                "textColor": "#5E5E5E",
+                "borderColor": "transparent",
+                "borderRadius": "100px"
+              },
+              "active": {
+                "backgroundColor": "#00142a",
+                "textColor": "#FFFFFF",
+                "borderColor": "#00142a",
+                "borderRadius": "100px"
+              },
+              "hover": {
+                "backgroundColor": "#F9F9F9",
+                "textColor": "#00142a",
+                "borderColor": "transparent",
+                "borderRadius": "100px"
+              }
+            }
+          }
+        },
+        "withIcons": {
+          "iconPosition": "left",
+          "iconSize": {
+            "SM": "16px",
+            "MD": "18px",
+            "LG": "20px"
+          },
+          "spacing": "8px"
+        },
+        "states": {
+          "default": {
+            "cursor": "pointer"
+          },
+          "disabled": {
+            "backgroundColor": "transparent",
+            "textColor": "#9A9A9A",
+            "borderColor": "transparent",
+            "cursor": "not-allowed",
+            "borderRadius": "100px"
+          }
+        },
+        "accessibility": {
+          "ariaSelected": true,
+          "ariaLabel": true,
+          "tabIndex": true,
+          "role": "tab"
+        }
+      },
+      "inputDropdown": {
+        "description": "Input dropdowns are used to group together actions in a sub view",
+        "borderRadius": "8px",
+        "variants": [
+          "textOnly",
+          "icon",
+          "avatar",
+          "dot",
+          "search",
+          "tags"
+        ]
+      },
+      "badges": {
+        "description": "Badges help highlight important information",
+        "borderRadius": "4px"
+      },
+      "tags": {
+        "description": "Tags (chips) are compact elements for selection and filtering",
+        "borderRadius": "100px",
+        "structure": {
+          "padding": "2px 4px 2px 8px",
+          "backgroundColor": "#FFFFFF",
+          "border": "1px solid #E5E7EB",
+          "fontSize": "14px",
+          "fontWeight": "medium",
+          "closeButton": {
+            "size": "12px",
+            "padding": "2px",
+            "borderRadius": "3px"
+          }
+        }
+      }
+    },
+    "spacing": {
+      "base": "8px",
+      "scale": [4, 8, 12, 16, 24, 32, 48, 64, 96, 128]
+    },
+    "accessibility": {
+      "colorContrast": "WCAG AA compliant",
+      "focusStates": "All interactive elements have focus states",
+      "mobileOptimization": "Minimum 16px font size for mobile inputs"
+    }
+  },
+  "icons": {
+    "metadata": {
+      "total_icons": 1300,
+      "categories": 20,
+      "source": "Untitled UI Icons + Avatars Components",
+      "website": "www.untitledui.com/icons",
+      "format": "svg",
+      "license": "Commercial",
+      "version": "1.1"
+    },
+    "charts": [
+      "bar-chart-01", "bar-chart-02", "bar-chart-03", "bar-chart-04", 
+      "bar-chart-05", "bar-chart-06", "bar-chart-07", "bar-chart-08", 
+      "bar-chart-09", "bar-chart-10", "bar-chart-11", "bar-chart-12",
+      "bar-chart-circle-01", "bar-chart-circle-02", "bar-chart-circle-03",
+      "bar-chart-square-01", "bar-chart-square-02", "bar-chart-square-03",
+      "bar-chart-square-down", "bar-chart-square-minus", "bar-chart-square-plus",
+      "bar-chart-square-up", "bar-line-chart", "chart-breakout-circle",
+      "chart-breakout-square", "horizontal-bar-chart-01", "horizontal-bar-chart-02",
+      "horizontal-bar-chart-03", "line-chart-down-01", "line-chart-down-02",
+      "line-chart-down-03", "line-chart-down-04", "line-chart-down-05",
+      "line-chart-up-01", "line-chart-up-02", "line-chart-up-03",
+      "line-chart-up-04", "line-chart-up-05", "pie-chart-01", "pie-chart-02",
+      "pie-chart-03", "pie-chart-04", "presentation-chart-01",
+      "presentation-chart-02", "presentation-chart-03", "trend-down-01",
+      "trend-down-02", "trend-up-01", "trend-up-02"
+    ],
+    "avatars": {
+      "specifications": {
+        "sizes": {
+          "xs": "24x24px",
+          "sm": "32x32px", 
+          "md": "40x40px",
+          "lg": "48x48px",
+          "xl": "56x56px",
+          "2xl": "64x64px",
+          "3xl": "96x96px",
+          "4xl": "160x160px"
+        },
+        "status_types": ["online", "pause", "verified"],
+        "status_colors": {
+          "online": "green",
+          "pause": "yellow", 
+          "offline": "gray"
+        },
+        "features": [
+          "Image avatars",
+          "Placeholder avatars with text",
+          "Placeholder avatars with icons", 
+          "Status indicators",
+          "Avatar groups",
+          "Avatar buttons with states",
+          "Status dots in multiple colors"
+        ]
+      },
+      "image_avatars": {
+        "sizes": ["xs", "sm", "md", "lg", "xl", "2xl", "3xl", "4xl"],
+        "variants": [
+          "avatar-image-xs", "avatar-image-sm", "avatar-image-md", 
+          "avatar-image-lg", "avatar-image-xl", "avatar-image-2xl",
+          "avatar-image-3xl", "avatar-image-4xl"
+        ]
+      },
+      "placeholder_avatars": {
+        "with_text": {
+          "sizes": ["xs", "sm", "md", "lg", "xl", "2xl", "3xl", "4xl"],
+          "variants": [
+            "avatar-placeholder-text-xs", "avatar-placeholder-text-sm",
+            "avatar-placeholder-text-md", "avatar-placeholder-text-lg",
+            "avatar-placeholder-text-xl", "avatar-placeholder-text-2xl",
+            "avatar-placeholder-text-3xl", "avatar-placeholder-text-4xl"
+          ]
+        },
+        "with_icon": {
+          "sizes": ["xs", "sm", "md", "lg", "xl", "2xl", "3xl", "4xl"],
+          "variants": [
+            "avatar-placeholder-icon-xs", "avatar-placeholder-icon-sm",
+            "avatar-placeholder-icon-md", "avatar-placeholder-icon-lg",
+            "avatar-placeholder-icon-xl", "avatar-placeholder-icon-2xl",
+            "avatar-placeholder-icon-3xl", "avatar-placeholder-icon-4xl"
+          ]
+        }
+      },
+      "status_indicators": {
+        "online": {
+          "sizes": ["xs", "sm", "md", "lg", "xl", "2xl", "3xl", "4xl"],
+          "variants": [
+            "avatar-online-xs", "avatar-online-sm", "avatar-online-md",
+            "avatar-online-lg", "avatar-online-xl", "avatar-online-2xl",
+            "avatar-online-3xl", "avatar-online-4xl"
+          ]
+        },
+        "pause": {
+          "sizes": ["xs", "sm", "md", "lg", "xl", "2xl", "3xl", "4xl"],
+          "variants": [
+            "avatar-pause-xs", "avatar-pause-sm", "avatar-pause-md",
+            "avatar-pause-lg", "avatar-pause-xl", "avatar-pause-2xl",
+            "avatar-pause-3xl", "avatar-pause-4xl"
+          ]
+        },
+        "verified": {
+          "sizes": ["xs", "sm", "md", "lg", "xl", "2xl", "3xl", "4xl"],
+          "variants": [
+            "avatar-verified-xs", "avatar-verified-sm", "avatar-verified-md",
+            "avatar-verified-lg", "avatar-verified-xl", "avatar-verified-2xl",
+            "avatar-verified-3xl", "avatar-verified-4xl"
+          ]
+        }
+      },
+      "avatar_groups": {
+        "stacked": {
+          "sizes": ["xs", "sm", "md"],
+          "variants": [
+            "avatar-group-stacked-xs", "avatar-group-stacked-sm", 
+            "avatar-group-stacked-md"
+          ]
+        },
+        "with_add_button": {
+          "sizes": ["xs", "sm", "md"],
+          "variants": [
+            "avatar-group-add-xs", "avatar-group-add-sm", 
+            "avatar-group-add-md"
+          ]
+        },
+        "with_count": {
+          "sizes": ["xs", "sm", "md"],
+          "variants": [
+            "avatar-group-count-xs", "avatar-group-count-sm", 
+            "avatar-group-count-md"
+          ]
+        }
+      },
+      "avatar_buttons": {
+        "default": {
+          "sizes": ["xs", "sm", "md"],
+          "variants": [
+            "avatar-button-default-xs", "avatar-button-default-sm", 
+            "avatar-button-default-md"
+          ]
+        },
+        "hover": {
+          "sizes": ["xs", "sm", "md"],
+          "variants": [
+            "avatar-button-hover-xs", "avatar-button-hover-sm", 
+            "avatar-button-hover-md"
+          ]
+        },
+        "focused": {
+          "sizes": ["xs", "sm", "md"],
+          "variants": [
+            "avatar-button-focused-xs", "avatar-button-focused-sm", 
+            "avatar-button-focused-md"
+          ]
+        },
+        "disabled": {
+          "sizes": ["xs", "sm", "md"],
+          "variants": [
+            "avatar-button-disabled-xs", "avatar-button-disabled-sm", 
+            "avatar-button-disabled-md"
+          ]
+        }
+      },
+      "status_dots": {
+        "colors": ["gray", "yellow", "green"],
+        "sizes": ["xs", "sm", "md", "lg", "xl", "2xl", "3xl", "4xl"],
+        "variants": [
+          "status-dot-gray-xs", "status-dot-gray-sm", "status-dot-gray-md",
+          "status-dot-gray-lg", "status-dot-gray-xl", "status-dot-gray-2xl",
+          "status-dot-gray-3xl", "status-dot-gray-4xl",
+          "status-dot-yellow-xs", "status-dot-yellow-sm", "status-dot-yellow-md",
+          "status-dot-yellow-lg", "status-dot-yellow-xl", "status-dot-yellow-2xl",
+          "status-dot-yellow-3xl", "status-dot-yellow-4xl",
+          "status-dot-green-xs", "status-dot-green-sm", "status-dot-green-md",
+          "status-dot-green-lg", "status-dot-green-xl", "status-dot-green-2xl",
+          "status-dot-green-3xl", "status-dot-green-4xl"
+        ]
+      },
+      "avatar_with_text": {
+        "configurations": [
+          "avatar-text-sm", "avatar-text-md", "avatar-text-lg", "avatar-text-xl"
+        ],
+        "with_status": [
+          "avatar-text-status-sm", "avatar-text-status-md", 
+          "avatar-text-status-lg", "avatar-text-status-xl"
+        ],
+        "with_verified": [
+          "avatar-text-verified-sm", "avatar-text-verified-md", 
+          "avatar-text-verified-lg", "avatar-text-verified-xl"
+        ]
+      }
+    },
+    "development": [
+      "brackets", "brackets-check", "brackets-ellipses", "brackets-minus",
+      "brackets-plus", "brackets-slash", "brackets-x", "browser",
+      "code-01", "code-02", "code-browser", "code-circle-01", "code-circle-02",
+      "code-circle-03", "code-square-01", "code-square-02", "codepen",
+      "container", "cpu-chip-01", "cpu-chip-02", "data", "database-01",
+      "database-02", "database-03", "dataflow-01", "dataflow-02",
+      "dataflow-03", "dataflow-04", "file-code-01", "file-code-02",
+      "folder-x", "git-branch-01", "git-branch-02", "git-commit",
+      "git-merge", "git-pull-request", "package", "package-minus",
+      "package-check", "package-plus", "package-search", "package-x",
+      "puzzle-piece-01", "puzzle-piece-02", "qr-code-01", "qr-code-02",
+      "server-01", "server-02", "server-03", "server-04", "server-05",
+      "server-06", "terminal", "terminal-browser", "terminal-circle",
+      "terminal-square", "variable"
+    ],
+    "finance": [
+      "bank", "bank-note-01", "bank-note-02", "bank-note-03", "coins-01",
+      "coins-02", "coins-03", "coins-04", "coins-hand", "coins-stacked-01",
+      "coins-stacked-02", "coins-stacked-03", "coins-stacked-04",
+      "coins-swap-01", "coins-swap-02", "credit-card-01", "credit-card-02",
+      "credit-card-check", "credit-card-down", "credit-card-download",
+      "credit-card-edit", "credit-card-lock", "credit-card-minus",
+      "credit-card-plus", "credit-card-refresh", "credit-card-search",
+      "credit-card-shield", "credit-card-up", "credit-card-upload",
+      "credit-card-x", "cryptocurrency-01", "cryptocurrency-02",
+      "cryptocurrency-03", "cryptocurrency-04", "currency-bitcoin",
+      "currency-bitcoin-circle", "currency-dollar", "currency-dollar-circle",
+      "currency-ethereum", "currency-ethereum-circle", "currency-euro",
+      "currency-euro-circle", "currency-pound", "currency-pound-circle",
+      "currency-ruble", "currency-ruble-circle", "currency-rupee-circle",
+      "currency-rupee", "currency-yen", "currency-yen-circle", "diamond-01",
+      "diamond-02", "gift-01", "gift-02", "piggy-bank-01", "piggy-bank-02",
+      "receipt", "receipt-check", "safe", "sale-01", "sale-02", "sale-03",
+      "sale-04", "scales-01", "scales-02", "shopping-bag-01",
+      "shopping-bag-02", "shopping-bag-03", "shopping-cart-01",
+      "shopping-cart-02", "shopping-cart-03", "tag-01", "tag-02", "tag-03",
+      "wallet-01", "wallet-02", "wallet-03", "wallet-04", "wallet-05"
+    ],
+    "education": [
+      "atom-01", "atom-02", "award-01", "award-02", "award-03", "award-04",
+      "award-05", "backpack", "beaker-01", "beaker-02", "book-closed",
+      "book-open-01", "book-open-02", "briefcase-01", "briefcase-02",
+      "calculator", "certificate-01", "certificate-02", "compass",
+      "glasses-01", "glasses-02", "globe-01", "globe-02",
+      "graduation-hat-01", "graduation-hat-02", "microscope", "ruler",
+      "stand", "telescope", "trophy-01", "trophy-02"
+    ],
+    "general": [
+      "activity", "activity-heart", "anchor", "archive", "asterisk-01",
+      "asterisk-02", "at-symbol", "bookmark", "bookmark-add", "bookmark-check",
+      "bookmark-minus", "bookmark-x", "building-01", "building-02",
+      "building-03", "building-04", "building-05", "building-06",
+      "building-07", "building-08", "check", "check-circle",
+      "check-circle-broken", "check-done-01", "check-done-02", "check-heart",
+      "check-square", "check-square-broken", "check-verified-01",
+      "check-verified-02", "check-verified-03", "cloud-blank-01",
+      "cloud-blank-02", "copy-01", "copy-02", "copy-03", "copy-04",
+      "copy-05", "copy-06", "copy-07", "divide-01", "divide-02", "divide-03",
+      "dots-grid", "dots-horizontal", "dots-vertical", "download-01",
+      "download-02", "download-03", "download-04", "download-cloud-01",
+      "download-cloud-02", "edit-01", "edit-02", "edit-03", "edit-04",
+      "edit-05", "equal", "equal-not", "eye", "eye-off", "filter-funnel-01",
+      "filter-funnel-02", "filter-lines", "google-chrome", "hash-01",
+      "hash-02", "heart", "heart-circle", "heart-hand", "heart-hexagon",
+      "heart-octagon", "heart-rounded", "heart-square", "hearts",
+      "help-circle", "help-hexagon", "help-octagon", "help-square",
+      "home-01", "home-02", "home-03", "home-04", "home-05", "home-line",
+      "home-smile", "info-circle", "info-hexagon", "info-octagon",
+      "info-square", "life-buoy-01", "life-buoy-02", "link-01", "link-02",
+      "link-03", "link-04", "link-05", "link-broken-01", "link-broken-02",
+      "link-external-01", "link-external-02", "loading-01", "loading-02",
+      "loading-03", "log-in-01", "log-in-02", "log-in-03", "log-in-04",
+      "log-out-01", "log-out-02", "log-out-03", "log-out-04",
+      "medical-circle", "medical-cross", "medical-square", "menu-01",
+      "menu-02", "menu-03", "menu-04", "menu-05", "minus", "minus-circle",
+      "minus-square", "percent-01", "percent-02", "percent-03", "pin-01",
+      "pin-02", "plus", "placeholder", "plus-circle", "plus-square",
+      "save-01", "save-02", "save-03", "search-lg", "search-md",
+      "search-reflection", "search-sm", "settings-01", "settings-02",
+      "settings-03", "settings-04", "share-01", "share-02", "share-03",
+      "share-04", "share-05", "share-06", "share-07", "slash-circle-01",
+      "slash-circle-02", "slash-divider", "slash-octagon", "speedometer-01",
+      "speedometer-02", "speedometer-03", "speedometer-04", "target-01",
+      "target-02", "target-03", "target-04", "target-05", "toggle-01-left",
+      "toggle-01-right", "toggle-02-left", "toggle-02-right",
+      "toggle-03-left", "toggle-03-right", "tool-01", "tool-02",
+      "translate-01", "translate-02", "trash-01", "trash-02", "trash-03",
+      "trash-04", "upload-01", "upload-02", "upload-03", "upload-04",
+      "upload-cloud-01", "upload-cloud-02", "virus", "x-circle", "x-close",
+      "x-sm", "x-square", "zap", "zap-circle", "zap-fast", "zap-off",
+      "zap-square"
+    ],
+    "images": [
+      "camera-01", "camera-02", "camera-03", "camera-lens", "camera-off",
+      "camera-plus", "colors", "flash", "flash-off", "image-01", "image-02",
+      "image-03", "image-04", "image-05", "image-check", "image-down",
+      "image-left", "image-plus", "image-right", "image-up", "image-user",
+      "image-user-check", "image-user-down", "image-user-left",
+      "image-user-plus", "image-user-right", "image-user-up", "image-user-x",
+      "image-x"
+    ],
+    "layout": [
+      "align-bottom-01", "align-bottom-02", "align-horizontal-centre-01",
+      "align-horizontal-centre-02", "align-left-01", "align-left-02",
+      "align-right-01", "align-right-02", "align-top-arrow-01",
+      "align-top-arrow-02", "align-vertical-center-01", "align-vertical-center-02",
+      "columns-01", "columns-02", "columns-03", "distribute-spacing-horizontal",
+      "distribute-spacing-vertical", "divider", "flex-align-bottom",
+      "flex-align-left", "flex-align-right", "flex-align-top", "grid-01",
+      "grid-02", "grid-03", "grid-dots-blank", "grid-dots-bottom",
+      "grid-dots-horizontal-center", "grid-dots-left", "grid-dots-outer",
+      "grid-dots-right", "grid-dots-top", "grid-dots-vertical-center",
+      "intersect-circle", "intersect-square", "layer-single",
+      "layers-three-01", "layers-three-02", "layers-two-01", "layers-two-02",
+      "layout-alt-01", "layout-alt-02", "layout-alt-03", "layout-alt-04",
+      "layout-bottom", "layout-grid-01", "layout-grid-02", "layout-left",
+      "layout-right", "layout-top", "list", "maximize-01", "maximize-02",
+      "minimize-01", "minimize-02", "rows-01", "rows-02", "rows-03",
+      "spacing-height-01", "spacing-height-02", "spacing-width-01",
+      "spacing-width-02", "table"
+    ],
+    "media": [
+      "airplay", "airpods", "battery-charging-01", "battery-charging-02",
+      "battery-empty", "battery-full", "battery-low", "battery-mid",
+      "bluetooth-connect", "bluetooth-off", "bluetooth-on", "bluetooth-signal",
+      "chrome-cast", "clapperboard", "disc-01", "disc-02", "fast-backward",
+      "fast-forward", "film-01", "film-02", "film-03", "gaming-pad-01",
+      "gaming-pad-02", "hard-drive", "headphones-01", "headphones-02",
+      "keyboard-01", "keyboard-02", "laptop-01", "laptop-02", "lightbulb-01",
+      "lightbulb-02", "lightbulb-03", "lightbulb-04", "lightbulb-05",
+      "microphone-01", "microphone-02", "microphone-off-01", "microphone-off-02",
+      "modem-01", "modem-02", "monitor-01", "monitor-02", "monitor-03",
+      "monitor-04", "monitor-05", "mouse", "music-note-01", "music-note-02",
+      "music-note-plus", "pause-circle", "pause-square", "phone-01",
+      "phone-02", "play", "play-circle", "play-square", "podcast", "power-01",
+      "power-02", "power-03", "printer", "recording-01", "recording-02",
+      "recording-03", "repeat-01", "repeat-02", "repeat-03", "repeat-04",
+      "rss-01", "rss-02", "shuffle-01", "shuffle-02", "signal-01",
+      "signal-02", "signal-03", "simcard", "skip-back", "skip-forward",
+      "sliders-01", "sliders-02", "sliders-03", "sliders-04", "speaker-01",
+      "speaker-02", "speaker-03", "stop", "stop-circle", "stop-square",
+      "tablet-01", "tablet-02", "tv-01", "tv-02", "tv-03", "usb-flash-drive",
+      "video-recorder", "video-recorder-off", "voicemail", "volume-max",
+      "volume-min", "volume-minus", "volume-plus", "volume-x", "webcam-01",
+      "webcam-02", "wifi", "wifi-off", "youtube"
+    ],
+    "security": [
+      "face-id", "face-id-square", "file-lock-01", "file-lock-02",
+      "file-lock-03", "file-shield-01", "file-shield-02", "file-shield-03",
+      "fingerprint-01", "fingerprint-02", "fingerprint-03", "fingerprint-04",
+      "folder-shield", "key-01", "key-02", "lock-01", "lock-02", "lock-03",
+      "lock-04", "lock-keyhole-circle", "lock-keyhole-square",
+      "lock-unlocked-01", "lock-unlocked-02", "lock-unlocked-03",
+      "lock-unlocked-04", "passcode", "passcode-lock", "scan", "shield-01",
+      "shield-02", "shield-03", "shield-dollar", "shield-off", "shield-plus",
+      "shield-tick", "shield-zap"
+    ],
+    "shapes": [
+      "circle", "cube-01", "cube-02", "cube-03", "cube-04", "cube-outline",
+      "dice-1", "dice-2", "dice-3", "dice-4", "dice-5", "dice-6",
+      "hexagon-01", "hexagon-02", "octagon", "pentagon", "square", "star-01",
+      "star-02", "star-03", "star-04", "star-05", "star-06", "star-07",
+      "triangle"
+    ],
+    "users": [
+      "face-content", "face-frown", "face-happy", "face-neutral", "face-sad",
+      "face-smile", "face-wink", "user-01", "user-02", "user-03", "user-check-01",
+      "user-check-02", "user-circle", "user-down-01", "user-down-02",
+      "user-edit", "user-left-01", "user-left-02", "user-minus-01",
+      "user-minus-02", "user-plus-01", "user-plus-02", "user-right-01",
+      "user-right-02", "user-square", "user-up-01", "user-up-02", "user-x-01",
+      "user-x-02", "users-01", "users-02", "users-check", "users-down",
+      "users-edit", "users-left", "users-minus", "users-plus", "users-right",
+      "users-up", "users-x"
+    ],
+    "communication": [
+      "annotation", "annotation-alert", "annotation-check", "annotation-dots",
+      "annotation-heart", "annotation-info", "annotation-plus",
+      "annotation-question", "annotation-x", "inbox-01", "inbox-02",
+      "mail-01", "mail-02", "mail-03", "mail-04", "mail-05",
+      "message-alert-circle", "message-alert-square", "message-chat-circle",
+      "message-chat-square", "message-check-circle", "message-check-square",
+      "message-circle-01", "message-circle-02", "message-dots-circle",
+      "message-dots-square", "message-heart-circle", "message-heart-square",
+      "message-notification-circle", "message-notification-square",
+      "message-plus-circle", "message-plus-square", "message-question-circle",
+      "message-question-square", "message-smile-circle", "message-smile-square",
+      "message-square-01", "message-square-02", "message-text-circle-01",
+      "message-text-circle-02", "message-text-square-01", "message-text-square-02",
+      "message-x-circle", "message-x-square", "phone", "phone-call-01",
+      "phone-call-02", "phone-hang-up", "phone-incoming-01", "phone-incoming-02",
+      "phone-outgoing-01", "phone-outgoing-02", "phone-pause", "phone-plus",
+      "phone-x", "send-01", "send-02", "send-03"
+    ],
+    "editor": [
+      "align-centre", "align-justify", "align-left", "align-right",
+      "attachment-01", "attachment-02", "bezier-curve-01", "bezier-curve-02",
+      "bezier-curve-03", "bold-01", "bold-02", "bold-square", "brush-01",
+      "brush-02", "brush-03", "circle-cut", "code-snippet-01", "code-snippet-02",
+      "colors", "command", "contrast-01", "contrast-02", "contrast-03",
+      "crop-01", "crop-02", "cursor-01", "cursor-02", "cursor-03", "cursor-04",
+      "cursor-box", "cursor-click-01", "cursor-click-02", "delete", "dotpoints-01",
+      "dotpoints-02", "drop", "dropper", "eraser", "feather", "figma", "framer",
+      "hand", "heading-01", "heading-02", "heading-square", "image",
+      "indent-left", "indent-right", "italic-01", "italic-02", "italic-square",
+      "left-indent-01", "left-indent-02", "letter-spacing-01", "letter-spacing-02",
+      "line-height", "magic-wand-01", "magic-wand-02", "move", "paint",
+      "paint-pour", "palette", "paragraph-spacing", "paragraph-wrap",
+      "pen-tool-01", "pen-tool-02", "pen-tool-minus", "pen-tool-plus",
+      "pencil-01", "pencil-02", "pencil-line", "perspective-01", "perspective-02",
+      "pilcrow-01", "pilcrow-02", "pilcrow-square", "reflect-01", "reflect-02",
+      "right-indent-01", "right-indent-02", "roller-brush", "scale-01",
+      "scale-02", "scale-03", "scissors-01", "scissors-02", "scissors-cut-01",
+      "scissors-cut-02", "skew", "strikethrough-01", "strikethrough-02",
+      "strikethrough-square", "subscript", "text-input", "transform",
+      "type-01", "type-02", "type-square", "type-strikethrough-01",
+      "type-strikethrough-02", "underline-01", "underline-02", "underline-square",
+      "zoom-in", "zoom-out"
+    ],
+    "files": [
+      "file-01", "file-02", "file-03", "file-04", "file-05", "file-06",
+      "file-07", "file-attachment-01", "file-attachment-02", "file-attachment-03",
+      "file-attachment-04", "file-attachment-05", "file-check-01", "file-check-02",
+      "file-check-03", "file-download-01", "file-download-02", "file-download-03",
+      "file-heart-01", "file-heart-02", "file-heart-03", "file-minus-01",
+      "file-minus-02", "file-minus-03", "file-plus-01", "file-plus-02",
+      "file-plus-03", "file-question-01", "file-question-02", "file-question-03",
+      "file-x-01", "file-x-02", "file-x-03", "file-search-01", "file-search-02",
+      "file-search-03", "folder", "folder-check", "folder-download",
+      "folder-lock", "folder-minus", "folder-plus", "folder-question",
+      "folder-search", "folder-closed", "folder-x", "paperclip", "clipboard",
+      "clipboard-attachment", "clipboard-download", "clipboard-check",
+      "clipboard-x", "clipboard-plus", "clipboard-minus", "sticker-square",
+      "sticker-circle", "box"
+    ],
+    "maps": [
+      "bus", "compass-01", "compass-02", "compass-03", "flag-01", "flag-02",
+      "flag-03", "flag-04", "flag-05", "flag-06", "globe-01", "globe-02",
+      "globe-03", "globe-04", "globe-05", "globe-06", "luggage-01",
+      "luggage-02", "luggage-03", "map-01", "map-02", "mark",
+      "marker-pin-01", "marker-pin-02", "marker-pin-03", "marker-pin-04",
+      "marker-pin-05", "marker-pin-06", "navigation-pointer-01",
+      "navigation-pointer-02", "navigation-pointer-off-01",
+      "navigation-pointer-off-02", "passport", "plane", "rocket-01",
+      "rocket-02", "route", "ticket-01", "ticket-02", "train", "tram",
+      "truck-01", "truck-02"
+    ],
+    "time": [
+      "alarm-clock", "alarm-clock-check", "alarm-clock-minus", "alarm-clock-off",
+      "alarm-clock-plus", "calendar", "calendar-check-01", "calendar-check-02",
+      "calendar-date", "calendar-heart-01", "calendar-heart-02",
+      "calendar-minus-01", "calendar-minus-02", "calendar-plus-01",
+      "calendar-plus-02", "clock", "clock-check", "clock-fast-forward",
+      "clock-plus", "clock-rewind", "clock-snooze", "clock-stopwatch",
+      "clock-refresh", "hourglass-01", "hourglass-02", "hourglass-03",
+      "watch-circle", "watch-square"
+    ],
+    "weather": [
+      "cloud-01", "cloud-02", "cloud-03", "cloud-lightning", "cloud-moon",
+      "cloud-off", "cloud-raining-01", "cloud-raining-02", "cloud-raining-03",
+      "cloud-raining-04", "cloud-raining-05", "cloud-raining-06",
+      "cloud-snowing-01", "cloud-snowing-02", "cloud-sun-01", "cloud-sun-02",
+      "cloud-sun-03", "droplets-01", "droplets-02", "droplets-03",
+      "hurricane-01", "hurricane-02", "hurricane-03", "lightning-01",
+      "lightning-02", "moon-01", "moon-02", "moon-eclipse", "moon-star",
+      "snowflake-01", "snowflake-02", "stars-01", "stars-02", "stars-03",
+      "sun", "sun-setting-01", "sun-setting-02", "sun-setting-03", "sunrise",
+      "sunset", "thermometer-01", "thermometer-02", "thermometer-03",
+      "thermometer-cold", "thermometer-warm", "umbrella-01", "umbrella-02",
+      "umbrella-03", "waves", "wind-01", "wind-02", "wind-03"
+    ],
+    "alerts": [
+      "alert-circle", "alert-hexagon", "alert-octagon", "alert-square",
+      "alert-triangle", "announcement-01", "announcement-02", "announcement-03",
+      "bell-01", "bell-02", "bell-03", "bell-04", "bell-minus", "bell-off-01",
+      "bell-off-02", "bell-off-03", "bell-plus", "bell-ringing-01",
+      "bell-ringing-02", "bell-ringing-03", "bell-ringing-04",
+      "notification-box", "notification-message", "notification-text",
+      "thumbs-down", "thumbs-up"
+    ],
+    "arrows": [
+      "arrow-block-down", "arrow-block-left", "arrow-block-right", "arrow-block-up",
+      "arrow-circle-broken-down", "arrow-circle-broken-down-left",
+      "arrow-circle-broken-down-right", "arrow-circle-broken-left",
+      "arrow-circle-broken-right", "arrow-circle-broken-up",
+      "arrow-circle-broken-up-left", "arrow-circle-broken-up-right",
+      "arrow-circle-down", "arrow-circle-down-left", "arrow-circle-down-right",
+      "arrow-circle-left", "arrow-circle-right", "arrow-circle-up",
+      "arrow-circle-up-left", "arrow-circle-up-right", "arrow-down",
+      "arrow-down-left", "arrow-down-right", "arrow-left", "arrow-narrow-down",
+      "arrow-narrow-down-left", "arrow-narrow-down-right", "arrow-narrow-left",
+      "arrow-narrow-right", "arrow-narrow-up", "arrow-narrow-up-left",
+      "arrow-narrow-up-right", "arrow-right", "arrow-square-down",
+      "arrow-square-down-left", "arrow-square-down-right", "arrow-square-left",
+      "arrow-square-right", "arrow-square-up", "arrow-square-up-left",
+      "arrow-square-up-right", "arrow-up", "arrow-up-left", "arrow-up-right",
+      "arrows-down", "arrows-left", "arrows-right", "arrows-triangle",
+      "arrows-up", "chevron-down", "chevron-down-double", "chevron-left",
+      "chevron-left-double", "chevron-right", "chevron-right-double",
+      "chevron-selector-horizontal", "chevron-selector-vertical", "chevron-up",
+      "chevron-up-double", "corner-down-left", "corner-down-right",
+      "corner-left-down", "corner-left-up", "corner-right-down",
+      "corner-right-up", "corner-up-left", "corner-up-right", "expand-01",
+      "expand-02", "expand-03", "expand-04", "expand-05", "expand-06",
+      "flip-backward", "flip-forward", "infinity", "refresh-ccw-01",
+      "refresh-ccw-02", "refresh-ccw-03", "refresh-ccw-04", "refresh-ccw-05",
+      "refresh-cw-01", "refresh-cw-02", "refresh-cw-03", "refresh-cw-04",
+      "refresh-cw-05", "reverse-left", "reverse-right", "switch-horizontal-01",
+      "switch-horizontal-02", "switch-vertical-01", "switch-vertical-02"
+    ]
+  }
+}

@@ -70,9 +70,12 @@ module.exports = {
           50: '#F9F9F9',  // lightSurface
           100: '#ECECEC', // darkSurface
           200: '#DDDDDD', // light
+          300: '#CCCCCC', // mediumLight
           400: '#9A9A9A', // mediumLight
           500: '#5E5E5E', // medium
+          600: '#4A4A4A', // mediumDark
           700: '#3F3F3F', // mediumDark
+          800: '#2A2A2A', // dark
           900: '#1E1E1E'  // dark
         },
         

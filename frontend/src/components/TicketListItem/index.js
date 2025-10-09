@@ -10,18 +10,20 @@ import { Badge } from "../ui/badge";
 import { Avatar } from "../ui/avatar";
 
 // Lucide React Icons
-import { Loader2 } from "lucide-react";
+import { Loader2, Eye } from "lucide-react";
 
 import { i18n } from "../../translate/i18n";
 
 import api from "../../services/api";
 import MarkdownWrapper from "../MarkdownWrapper";
 import { AuthContext } from "../../context/Auth/AuthContext";
+import TicketMessagesDialog from "../TicketMessagesDialog";
 import toastError from "../../errors/toastError";
 
 const TicketListItem = ({ ticket }) => {
   const history = useHistory();
   const [loading, setLoading] = useState(false);
+  const [openTicketMessageDialog, setOpenTicketMessageDialog] = useState(false);
   const { ticketId } = useParams();
   const isMounted = useRef(true);
   const { user } = useContext(AuthContext);
@@ -137,9 +139,26 @@ const TicketListItem = ({ ticket }) => {
           </div>
         </div>
 
-        {/* Accept Button for Pending Tickets */}
-        {isPending && (
-          <div className="ml-4">
+        {/* Action Buttons */}
+        <div className="ml-4 flex items-center gap-2">
+          {/* Espiar Conversa Button - Only for Admins and NOT for open tickets */}
+          {user?.profile === "admin" && ticket.status !== "open" && (
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={(e) => {
+                e.stopPropagation();
+                setOpenTicketMessageDialog(true);
+              }}
+              className="p-2 h-10 w-10 hover:bg-gray-100"
+              title="Espiar Conversa"
+            >
+              <Eye className="h-5 w-5 text-gray-600" />
+            </Button>
+          )}
+
+          {/* Accept Button for Pending Tickets */}
+          {isPending && (
             <Button
               size="sm"
               disabled={loading}
@@ -155,9 +174,16 @@ const TicketListItem = ({ ticket }) => {
                 i18n.t("ticketsList.buttons.accept")
               )}
             </Button>
-          </div>
-        )}
+          )}
+        </div>
       </div>
+
+      {/* Ticket Messages Dialog */}
+      <TicketMessagesDialog
+        open={openTicketMessageDialog}
+        handleClose={() => setOpenTicketMessageDialog(false)}
+        ticketId={ticket.id}
+      />
     </div>
   );
 };

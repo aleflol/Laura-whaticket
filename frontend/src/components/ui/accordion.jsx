@@ -96,7 +96,7 @@ const AccordionContent = React.forwardRef(
         data-state={isOpen ? "open" : "closed"}
         {...props}
       >
-        <div className="pb-4 pt-0 px-6">{children}</div>
+        <div className="pb-1 pt-1 px-3">{children}</div>
       </div>
     )
   }

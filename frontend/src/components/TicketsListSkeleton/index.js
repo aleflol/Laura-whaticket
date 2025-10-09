@@ -1,45 +1,33 @@
 import React from "react";
 
-import ListItem from "@material-ui/core/ListItem";
-import ListItemText from "@material-ui/core/ListItemText";
-import ListItemAvatar from "@material-ui/core/ListItemAvatar";
-import Divider from "@material-ui/core/Divider";
-import Skeleton from "@material-ui/lab/Skeleton";
-
 const TicketsSkeleton = () => {
 	return (
-		<>
-			<ListItem dense>
-				<ListItemAvatar>
-					<Skeleton animation="wave" variant="circle" width={40} height={40} />
-				</ListItemAvatar>
-				<ListItemText
-					primary={<Skeleton animation="wave" height={20} width={60} />}
-					secondary={<Skeleton animation="wave" height={20} width={90} />}
-				/>
-			</ListItem>
-			<Divider variant="inset" />
-			<ListItem dense>
-				<ListItemAvatar>
-					<Skeleton animation="wave" variant="circle" width={40} height={40} />
-				</ListItemAvatar>
-				<ListItemText
-					primary={<Skeleton animation="wave" height={20} width={70} />}
-					secondary={<Skeleton animation="wave" height={20} width={120} />}
-				/>
-			</ListItem>
-			<Divider variant="inset" />
-			<ListItem dense>
-				<ListItemAvatar>
-					<Skeleton animation="wave" variant="circle" width={40} height={40} />
-				</ListItemAvatar>
-				<ListItemText
-					primary={<Skeleton animation="wave" height={20} width={60} />}
-					secondary={<Skeleton animation="wave" height={20} width={90} />}
-				/>
-			</ListItem>
-			<Divider variant="inset" />
-		</>
+		<div>
+			{[1, 2, 3].map((item) => (
+				<div key={item} className="flex items-center p-4 border-b border-[#DDDDDD] animate-pulse">
+					{/* Color indicator skeleton */}
+					<div className="absolute left-0 top-0 w-1 h-full bg-gray-300 rounded-r-sm" />
+					
+					{/* Avatar skeleton */}
+					<div className="ml-2 mr-4">
+						<div className="h-10 w-10 bg-gray-300 rounded-full" />
+					</div>
+					
+					{/* Content skeleton */}
+					<div className="flex-1 min-w-0">
+						<div className="flex items-center justify-between mb-1">
+							<div className="h-4 bg-gray-300 rounded w-24" />
+							<div className="h-3 bg-gray-300 rounded w-12" />
+						</div>
+						<div className="h-3 bg-gray-300 rounded w-32 mb-2" />
+						<div className="flex items-center justify-between">
+							<div className="h-3 bg-gray-300 rounded w-16" />
+							<div className="h-6 bg-gray-300 rounded w-8" />
+						</div>
+					</div>
+				</div>
+			))}
+		</div>
 	);
 };
 

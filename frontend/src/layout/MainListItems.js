@@ -107,6 +107,8 @@ const MainListItems = (props) => {
   const [connectionWarning, setConnectionWarning] = useState(false);
   const [openCampaignSubmenu, setOpenCampaignSubmenu] = useState(false);
   const [showCampaigns, setShowCampaigns] = useState(false);
+  const [showProducts, setShowProducts] = useState(false);
+  const [showOrders, setShowOrders] = useState(false);
   const history = useHistory();
 
   const [invisible, setInvisible] = useState(true);
@@ -145,6 +147,35 @@ const MainListItems = (props) => {
     return () => {
       socket.disconnect();
     };
+  }, []);
+
+  useEffect(() => {
+    const fetchSettings = async () => {
+      try {
+        const { data } = await api.get("/settings");
+        
+        // Verifica configuração de campanhas
+        const campaignSetting = data.find(setting => setting.key === "campaignsEnabled");
+        if (campaignSetting) {
+          setShowCampaigns(campaignSetting.value === "true");
+        }
+
+        // Verifica configuração de produtos
+        const productSetting = data.find(setting => setting.key === "productsEnabled");
+        if (productSetting) {
+          setShowProducts(productSetting.value === "true");
+        }
+
+        const orderSetting = data.find(setting => setting.key === "ordersEnabled");
+        if (orderSetting) {
+          setShowOrders(orderSetting.value === "true");
+        }
+      } catch (err) {
+        console.error("Erro ao buscar configurações:", err);
+      }
+    };
+
+    fetchSettings();
   }, []);
 
   useEffect(() => {
@@ -262,7 +293,25 @@ const MainListItems = (props) => {
         to="/helps"
         primary={i18n.t("mainDrawer.listItems.helps")}
         icon={<Icon name="help-circle" className="w-5 h-5" style={{ filter: secondaryIconFilter }} />}
-      />      <Can
+      />
+
+      {showProducts && (
+        <ListItemLink
+          to="/products"
+          primary="Produtos"
+          icon={<Icon name="package" className="w-5 h-5" style={{ filter: secondaryIconFilter }} />}
+        />
+      )}
+
+      {showOrders && (
+        <ListItemLink
+          to="/orders"
+          primary="Pedidos"
+          icon={<Icon name="shopping-cart-01" className="w-5 h-5" style={{ filter: secondaryIconFilter }} />}
+        />
+      )}
+
+      <Can
         role={user.profile}
         perform="drawer-admin-items:view"
         yes={() => (

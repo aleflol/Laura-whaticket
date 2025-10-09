@@ -10,6 +10,7 @@ import "./database";
 import uploadConfig from "./config/upload";
 import AppError from "./errors/AppError";
 import routes from "./routes";
+import debugRoutes from "./routes/debugRoutes";
 import { logger } from "./utils/logger";
 import { messageQueue, sendScheduledMessages } from "./queues";
 
@@ -32,6 +33,19 @@ app.use(cookieParser());
 app.use(express.json());
 app.use(Sentry.Handlers.requestHandler());
 app.use("/public", express.static(uploadConfig.directory));
+
+// ROTAS DE DEBUG SEM AUTENTICAÇÃO (ANTES DE TODAS AS OUTRAS)
+app.use("/debug", debugRoutes);
+
+// ROTA ESPECÍFICA PARA WHATSAPP (ANTES DE MIDDLEWARES DE AUTH)
+app.post("/orders/from-whatsapp", async (req, res, next) => {
+  const tokenAuth = require("./middleware/tokenAuth").default;
+  const OrderController = require("./controllers/OrderController");
+  await tokenAuth(req, res, () => {
+    OrderController.storeFromWhatsapp(req, res, next);
+  });
+});
+
 app.use(routes);
 
 app.use(Sentry.Handlers.errorHandler());

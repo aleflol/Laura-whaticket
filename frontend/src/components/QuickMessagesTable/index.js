@@ -6,7 +6,7 @@ import { Button } from "../ui/button";
 import { Checkbox } from "../ui/checkbox";
 
 // Lucide React Icons
-import { Edit, Trash2, MessageSquare, Eye } from "lucide-react";
+import { Trash2, MessageSquare, Eye } from "lucide-react";
 
 import TableRowSkeleton from "../../components/TableRowSkeleton";
 

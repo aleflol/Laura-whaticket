@@ -241,6 +241,32 @@ const CreateCompanyService = async (
     }
   }
 
+  // Configuração de produtos
+  await Setting.findOrCreate({
+    where: {
+      companyId: company.id,
+      key: "productsEnabled"
+    },
+    defaults: {
+      companyId: company.id,
+      key: "productsEnabled",
+      value: "false"
+    },
+  });
+
+  // Configuração de pedidos
+  await Setting.findOrCreate({
+    where: {
+      companyId: company.id,
+      key: "ordersEnabled"
+    },
+    defaults: {
+      companyId: company.id,
+      key: "ordersEnabled",
+      value: "false"
+    },
+  });
+
   return company;
 };
 

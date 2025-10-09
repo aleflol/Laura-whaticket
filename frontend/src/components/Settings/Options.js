@@ -16,12 +16,16 @@ export default function Options(props) {
   const [callType, setCallType] = useState("enabled");
   const [chatbotType, setChatbotType] = useState("");
   const [CheckMsgIsGroup, setCheckMsgIsGroupType] = useState("enabled");
+  const [productsEnabled, setProductsEnabled] = useState("false");
+  const [ordersEnabled, setOrdersEnabled] = useState("false");
 
   const [loadingUserRating, setLoadingUserRating] = useState(false);
   const [loadingScheduleType, setLoadingScheduleType] = useState(false);
   const [loadingCallType, setLoadingCallType] = useState(false);
   const [loadingChatbotType, setLoadingChatbotType] = useState(false);
   const [loadingCheckMsgIsGroup, setCheckMsgIsGroup] = useState(false);
+  const [loadingProductsEnabled, setLoadingProductsEnabled] = useState(false);
+  const [loadingOrdersEnabled, setLoadingOrdersEnabled] = useState(false);
 
   const [ipixcType, setIpIxcType] = useState("");
   const [loadingIpIxcType, setLoadingIpIxcType] = useState(false);
@@ -91,6 +95,16 @@ export default function Options(props) {
       const asaasType = settings.find((s) => s.key === "asaas");
       if (asaasType) {
         setAsaasType(asaasType.value);
+      }
+
+      const productsEnabled = settings.find((s) => s.key === "productsEnabled");
+      if (productsEnabled) {
+        setProductsEnabled(productsEnabled.value);
+      }
+
+      const ordersEnabled = settings.find((s) => s.key === "ordersEnabled");
+      if (ordersEnabled) {
+        setOrdersEnabled(ordersEnabled.value);
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -228,6 +242,28 @@ export default function Options(props) {
     setLoadingAsaasType(false);
   }
 
+  async function handleProductsEnabled(value) {
+    setProductsEnabled(value);
+    setLoadingProductsEnabled(true);
+    await update({
+      key: "productsEnabled",
+      value,
+    });
+    toast.success("Operação atualizada com sucesso.");
+    setLoadingProductsEnabled(false);
+  }
+
+  async function handleOrdersEnabled(value) {
+    setOrdersEnabled(value);
+    setLoadingOrdersEnabled(true);
+    await update({
+      key: "ordersEnabled",
+      value,
+    });
+    toast.success("Operação atualizada com sucesso.");
+    setLoadingOrdersEnabled(false);
+  }
+
   return (
     <div className="space-y-6">
       {/* Configurações Gerais */}
@@ -345,6 +381,44 @@ export default function Options(props) {
                 </SelectContent>
               </Select>
               {loadingChatbotType && (
+                <p className="text-xs" style={{ color: '#5E5E5E' }}>
+                  Atualizando...
+                </p>
+              )}
+            </div>
+
+            {/* Produtos */}
+            <div className="space-y-2">
+              <Label htmlFor="productsEnabled">Área de Produtos</Label>
+              <Select value={productsEnabled} onValueChange={handleProductsEnabled}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Selecione uma opção" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="false">Desabilitada</SelectItem>
+                  <SelectItem value="true">Habilitada</SelectItem>
+                </SelectContent>
+              </Select>
+              {loadingProductsEnabled && (
+                <p className="text-xs" style={{ color: '#5E5E5E' }}>
+                  Atualizando...
+                </p>
+              )}
+            </div>
+
+            {/* Pedidos */}
+            <div className="space-y-2">
+              <Label htmlFor="ordersEnabled">Área de Pedidos</Label>
+              <Select value={ordersEnabled} onValueChange={handleOrdersEnabled}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Selecione uma opção" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="false">Desabilitada</SelectItem>
+                  <SelectItem value="true">Habilitada</SelectItem>
+                </SelectContent>
+              </Select>
+              {loadingOrdersEnabled && (
                 <p className="text-xs" style={{ color: '#5E5E5E' }}>
                   Atualizando...
                 </p>

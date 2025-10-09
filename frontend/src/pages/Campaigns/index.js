@@ -24,6 +24,7 @@ import DescriptionIcon from "@material-ui/icons/Description";
 import TimerOffIcon from "@material-ui/icons/TimerOff";
 import PlayCircleOutlineIcon from "@material-ui/icons/PlayCircleOutline";
 import PauseCircleOutlineIcon from "@material-ui/icons/PauseCircleOutline";
+import MemoryIcon from "@material-ui/icons/Memory";
 
 import MainContainer from "../../components/MainContainer";
 import MainHeader from "../../components/MainHeader";
@@ -332,6 +333,9 @@ const Campaigns = () => {
               <TableCell align="center">
                 {i18n.t("campaigns.table.actions")}
               </TableCell>
+              <TableCell align="center">
+                Módulo Inteligente
+              </TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
@@ -409,9 +413,21 @@ const Campaigns = () => {
                       <DeleteOutlineIcon />
                     </IconButton>
                   </TableCell>
+                  <TableCell align="center">
+                    <IconButton
+                      onClick={() =>
+                        history.push(`/campaign/${campaign.id}/intelligent-module`)
+                      }
+                      title="Módulo Inteligente"
+                      size="small"
+                      color="secondary"
+                    >
+                      <MemoryIcon />
+                    </IconButton>
+                  </TableCell>
                 </TableRow>
               ))}
-              {loading && <TableRowSkeleton columns={8} />}
+              {loading && <TableRowSkeleton columns={9} />}
             </>
           </TableBody>
         </Table>

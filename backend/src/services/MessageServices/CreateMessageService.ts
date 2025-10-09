@@ -71,7 +71,7 @@ const CreateMessageService = async ({
       } else if (companyId == 8) { // Barbearia legado
         webhookUrl = process.env.N8N_WEBHOOK_COMPANY_8 || `${baseUrl}/webhook/babearia-legado`;
       } else {
-        webhookUrl = process.env.N8N_WEBHOOK_DEFAULT || `${baseUrl}/webhook-test/conveniencia-agente`;
+        webhookUrl = process.env.N8N_WEBHOOK_DEFAULT || `${baseUrl}/webhook/conveniencia-agente`;
       }
 
       try {

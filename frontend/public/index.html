@@ -6,6 +6,43 @@
 			// Polyfill para process (para compatibilidade com bibliotecas Node.js)
 			window.process = window.process || { env: {} };
 			
+			// Proteção global contra erros de MutationObserver ANTES de qualquer outro código
+			(function() {
+				// Salva referência original
+				const OriginalMutationObserver = window.MutationObserver;
+				
+				// Cria versão segura
+				function SafeMutationObserver(callback) {
+					const observer = new OriginalMutationObserver(callback);
+					
+					// Sobrescreve observe com validação
+					observer.observe = function(target, options) {
+						try {
+							if (!target || typeof target !== 'object' || !('nodeType' in target)) {
+								console.warn('MutationObserver bloqueado: target inválido');
+								return;
+							}
+							if (target.nodeType !== Node.ELEMENT_NODE && target.nodeType !== Node.DOCUMENT_NODE) {
+								console.warn('MutationObserver bloqueado: nodeType inválido');
+								return;
+							}
+							return OriginalMutationObserver.prototype.observe.call(this, target, options);
+						} catch (error) {
+							console.error('Erro interceptado no SafeMutationObserver:', error);
+							return;
+						}
+					};
+					
+					return observer;
+				}
+				
+				// Substitui globalmente
+				SafeMutationObserver.prototype = OriginalMutationObserver.prototype;
+				window.MutationObserver = SafeMutationObserver;
+				
+				console.log('Proteção global MutationObserver ativada');
+			})();
+			
 			// Função para remover overlays problemáticos
 			function removeProblematicOverlays() {
 				// Remover iframes com z-index muito alto que bloqueiam a tela
@@ -35,21 +72,38 @@
 
 			// Observer para detectar iframes sendo adicionados dinamicamente
 			if (typeof MutationObserver !== 'undefined') {
-				const observer = new MutationObserver(function(mutations) {
-					mutations.forEach(function(mutation) {
-						mutation.addedNodes.forEach(function(node) {
-							if (node.tagName === 'IFRAME' && node.style.zIndex === '2147483647') {
-								console.warn('Detectado iframe problemático sendo adicionado:', node);
-								setTimeout(() => node.remove(), 100);
-							}
+				try {
+					const observer = new MutationObserver(function(mutations) {
+						mutations.forEach(function(mutation) {
+							mutation.addedNodes.forEach(function(node) {
+								if (node.tagName === 'IFRAME' && node.style.zIndex === '2147483647') {
+									console.warn('Detectado iframe problemático sendo adicionado:', node);
+									setTimeout(() => node.remove(), 100);
+								}
+							});
 						});
 					});
-				});
-				
-				observer.observe(document.body, {
-					childList: true,
-					subtree: true
-				});
+					
+					// Só observa se document.body existe
+					if (document.body) {
+						observer.observe(document.body, {
+							childList: true,
+							subtree: true
+						});
+					} else {
+						// Se não existe, espera DOM estar pronto
+						document.addEventListener('DOMContentLoaded', function() {
+							if (document.body) {
+								observer.observe(document.body, {
+									childList: true,
+									subtree: true
+								});
+							}
+						});
+					}
+				} catch (error) {
+					console.error('Erro ao criar MutationObserver para iframes:', error);
+				}
 			}
 		</script>
 		<link

@@ -12,7 +12,7 @@ import FormControlLabel from "@material-ui/core/FormControlLabel";
 import Switch from "@material-ui/core/Switch";
 
 import NewTicketModal from "../NewTicketModal";
-import TicketsList from "../TicketsListCustom";
+import TicketsList from "../TicketsList";
 
 import { i18n } from "../../translate/i18n";
 import { AuthContext } from "../../context/Auth/AuthContext";
@@ -96,7 +96,7 @@ const TicketsManagerTabs = () => {
   };
 
   return (
-    <Card className="relative flex h-full flex-col overflow-hidden border-r-0 rounded-r-none" style={{ backgroundColor: '#F9F9F9', borderColor: '#DDDDDD' }}>
+    <Card className="relative flex h-full flex-col border-r-0 rounded-r-none" style={{ backgroundColor: '#F9F9F9', borderColor: '#DDDDDD' }}>
       <NewTicketModal
         modalOpen={newTicketModalOpen}
         onClose={(ticket) => {
@@ -190,7 +190,7 @@ const TicketsManagerTabs = () => {
       </div>
 
       <Tabs value={tab} onValueChange={setTab}>
-        <TabsContent value="open" className="flex-1 overflow-hidden">
+        <TabsContent value="open" className="flex-1">
           <div className="h-full flex flex-col">
             <Tabs value={tabOpen} onValueChange={setTabOpen}>
               <TabsList className="grid w-full grid-cols-2 bg-white mb-2" style={{ borderColor: '#DDDDDD' }}>
@@ -252,7 +252,7 @@ const TicketsManagerTabs = () => {
           </div>
         </TabsContent>
         
-        <TabsContent value="closed" className="flex-1 overflow-hidden">
+        <TabsContent value="closed" className="flex-1">
           <div className="h-full">
             <TicketsList
               status="closed"
@@ -262,7 +262,7 @@ const TicketsManagerTabs = () => {
           </div>
         </TabsContent>
         
-        <TabsContent value="search" className="flex-1 overflow-hidden">
+        <TabsContent value="search" className="flex-1">
           <div className="h-full flex flex-col gap-2">
             <TagsFilter onFiltered={handleSelectedTags} />
             {profile === "admin" && (

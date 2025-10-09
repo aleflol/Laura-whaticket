@@ -16,7 +16,7 @@ const Dialog = ({ open, onClose, children }) => {
       
       {/* Modal Content */}
       <div 
-        className="relative w-full max-w-lg mx-4 max-h-[90vh] overflow-hidden"
+        className="relative w-full max-w-[50vw] mx-4 max-h-[90vh] overflow-hidden"
         style={{ 
           backgroundColor: '#FFFFFF',
           border: '1px solid #DDDDDD', 
@@ -76,6 +76,20 @@ const DialogContent = ({ children, className = "" }) => (
   </div>
 );
 
+const DialogDescription = ({ children, className = "" }) => (
+  <p 
+    className={`text-sm mt-2 ${className}`}
+    style={{ 
+      color: '#5E5E5E',
+      fontSize: '14px',
+      lineHeight: '1.5',
+      fontFamily: 'Inter, sans-serif'
+    }}
+  >
+    {children}
+  </p>
+);
+
 const DialogFooter = ({ children, className = "" }) => (
   <div 
     className={`flex items-center justify-end gap-3 px-6 border-t ${className}`}
@@ -94,6 +108,7 @@ export {
   Dialog,
   DialogHeader,
   DialogTitle,
+  DialogDescription,
   DialogClose,
   DialogContent,
   DialogFooter,

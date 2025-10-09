@@ -200,3 +200,59 @@ export const send = async (req: Request, res: Response): Promise<Response> => {
     }
   }
 };
+
+export const sendToTicket = async (req: Request, res: Response): Promise<Response> => {
+  const { ticketId } = req.params;
+  const { message } = req.body;
+  const companyId = (req as any).companyId; // Vem do middleware isApiKeyAuth
+
+  try {
+    if (!message) {
+      return res.status(400).json({
+        success: false,
+        error: "Mensagem é obrigatória"
+      });
+    }
+
+    // Buscar o ticket para enviar a mensagem
+    const ticket = await ShowTicketService(ticketId, companyId);
+    
+    if (!ticket) {
+      return res.status(404).json({
+        success: false,
+        error: "Ticket não encontrado"
+      });
+    }
+
+    const { channel } = ticket;
+
+    // Enviar mensagem baseado no canal
+    if (channel === "whatsapp") {
+      await SendWhatsAppMessage({ 
+        body: message, 
+        ticket, 
+        quotedMsg: undefined 
+      });
+    } else if (["facebook", "instagram"].includes(channel)) {
+      await sendFaceMessage({ 
+        body: message, 
+        ticket, 
+        quotedMsg: undefined 
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Mensagem enviada com sucesso"
+    });
+
+  } catch (error: any) {
+    console.error("Erro ao enviar mensagem para ticket:", error);
+    
+    return res.status(500).json({
+      success: false,
+      error: "Erro interno do servidor",
+      details: error.message
+    });
+  }
+};

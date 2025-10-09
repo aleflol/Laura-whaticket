@@ -22,11 +22,17 @@ import contactListRoutes from "./contactListRoutes";
 import contactListItemRoutes from "./contactListItemRoutes";
 import campaignRoutes from "./campaignRoutes";
 import campaignSettingRoutes from "./campaignSettingRoutes";
+import leadListRoutes from "./leadListRoutes";
+import campaignBoardRoutes from "./campaignBoardRoutes";
 import announcementRoutes from "./announcementRoutes";
 import chatRoutes from "./chatRoutes";
 import invoiceRoutes from "./invoicesRoutes";
 import subscriptionRoutes from "./subScriptionRoutes";
 import webHookMetaRoutes from "./WebHookMetaRoutes";
+import integrationRoutes from "./integrationRoutes";
+import productRoutes from "./productRoutes";
+import orderRoutes from "./orderRoutes";
+import uploadRoutes from "./uploadRoutes";
 
 const routes = Router();
 
@@ -53,11 +59,17 @@ routes.use(contactListRoutes);
 routes.use(contactListItemRoutes);
 routes.use(campaignRoutes);
 routes.use(campaignSettingRoutes);
+routes.use(leadListRoutes);
+routes.use(campaignBoardRoutes);
 routes.use(announcementRoutes);
 routes.use(chatRoutes);
 routes.use(subscriptionRoutes);
 routes.use(invoiceRoutes);
+routes.use(productRoutes);
+routes.use(orderRoutes);
+routes.use("/upload", uploadRoutes);
 routes.use("/webhook/fb", webHookMetaRoutes);
+routes.use("/integration", integrationRoutes);
 
 
 export default routes;
